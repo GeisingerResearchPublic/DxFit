@@ -1,0 +1,101 @@
+individual_id	disease_curie	disease_title	gene_symbol
+indivdiual_0	{'MONDO:0018999', 'MONDO:0007620'}	{'LCAT deficiency', 'fish eye disease'}	LCAT
+indivdiual_1	{'MONDO:0008102'}	{'sick sinus syndrome 2, autosomal dominant'}	HCN4
+indivdiual_2	{'MONDO:0012295'}	{'complement component 5 deficiency'}	C5
+indivdiual_3	{'MONDO:0019118'}	{'inherited retinal dystrophy'}	UBAP1L
+indivdiual_4	{'MONDO:0019625', 'MONDO:0013897'}	{'Loeys-Dietz syndrome 4', 'familial thoracic aortic aneurysm and aortic dissection'}	TGFB2
+indivdiual_5	{'MONDO:0021809'}	{'primary dysautonomia'}	ELP1
+indivdiual_6	{'MONDO:0032782'}	{'immunodeficiency 63 with lymphoproliferation and autoimmunity'}	IL2RB
+indivdiual_7	{'MONDO:0700271', 'MONDO:0018875', 'MONDO:0030970', 'MONDO:0016419'}	{'immunodeficiency 106, susceptibility to viral infections'}	IFNAR1
+indivdiual_8	{'MONDO:0009527'}	{'lipase deficiency, combined'}	LMF1
+indivdiual_9	{'MONDO:0019350', 'MONDO:0008447'}	{'hereditary spherocytosis', 'hereditary spherocytosis type 1'}	ANK1
+indivdiual_10	{'MONDO:0013693'}	{'inflammatory skin and bowel disease, neonatal, 1'}	ADAM17
+indivdiual_11	{'MONDO:0007048', 'MONDO:0007417'}	{'Darier disease', 'acrokeratosis verruciformis'}	ATP2A2
+indivdiual_12	{'MONDO:0011336'}	{'familial hemophagocytic lymphohistiocytosis 4'}	STX11
+indivdiual_13	{'MONDO:0007759', 'MONDO:0013917', 'MONDO:0005308'}	{'ciliopathy', 'nephronophthisis 15'}	CEP164
+indivdiual_14	{'MONDO:0014962'}	{'intellectual disability, autosomal recessive 57'}	MBOAT7
+indivdiual_15	{'MONDO:0007639', 'MONDO:0030070'}	{'heterotaxy, visceral, 9, autosomal, with male infertility'}	MNS1
+indivdiual_16	{'MONDO:0007342'}	{'clubfoot'}	PITX1
+indivdiual_17	{'MONDO:0054739', 'MONDO:0054737'}	{'Fraser syndrome 1', 'Fraser syndrome 3'}	GRIP1
+indivdiual_18	{'MONDO:0014894'}	{'Meier-Gorlin syndrome 7'}	CDC45
+indivdiual_19	{'MONDO:0010959'}	{'van den Ende-Gupta syndrome'}	SCARF2
+indivdiual_20	{'MONDO:0026720', 'MONDO:0100224'}	{'mitochondrial complex 1 deficiency, nuclear type 12', 'mitochondrial complex I deficiency, nuclear type 1'}	NDUFA1
+indivdiual_21	{'MONDO:0009295', 'MONDO:0007470'}	{'glycogen storage disease VII'}	PFKM
+indivdiual_22	{'MONDO:0014028'}	{'distal arthrogryposis type 5D'}	ECEL1
+indivdiual_23	{'MONDO:0014259'}	{'obesity', 'neuronopathy, distal hereditary motor, type 2D'}	FBXO38
+indivdiual_24	{'MONDO:0025353'}	{'developmental and epileptic encephalopathy, 90'}	FGF13
+indivdiual_25	{'MONDO:0008721'}	{'medium chain acyl-CoA dehydrogenase deficiency'}	ACADM
+indivdiual_26	{'MONDO:0013487'}	{'recurrent Neisseria infections due to factor D deficiency'}	CFD
+indivdiual_27	{'MONDO:0005260'}	{'autism'}	SHANK1
+indivdiual_28	{'MONDO:0957810'}	{'developmental delay, dysmorphic facies, and brain anomalies'}	U2AF2
+indivdiual_29	{'MONDO:0009502'}	{'pyruvate dehydrogenase E2 deficiency'}	DLAT
+indivdiual_30	{'MONDO:0021001', 'MONDO:0011652'}	{'Phelan-McDermid syndrome'}	SHANK3
+indivdiual_31	{'MONDO:0009485'}	{'oculocerebrofacial syndrome, Kaufman type'}	UBE3B
+indivdiual_32	{'MONDO:0859144'}	{'Buratti-Harel syndrome'}	SIAH1
+indivdiual_33	{'MONDO:0014870'}	{'NEK9-related lethal skeletal dysplasia'}	NEK9
+indivdiual_34	{'MONDO:0019181', 'MONDO:0010452'}	{'intellectual disability, X-linked 90', 'non-syndromic X-linked intellectual disability'}	DLG3
+indivdiual_35	{'MONDO:0013777'}	{'pseudohypoaldosteronism type 2B'}	WNK4
+indivdiual_36	{'MONDO:0015629', 'MONDO:0019565', 'MONDO:0008668', 'MONDO:0029141', 'MONDO:0013304'}	{'Usher syndrome, type 4'}	ARSG
+indivdiual_37	{'MONDO:0010286'}	{'syndromic X-linked intellectual disability Siderius type'}	PHF8
+indivdiual_38	{'MONDO:8000024'}	{'autoimmune lymphoproliferative syndrome, type III caused by mutation in PRKCD'}	PRKCD
+indivdiual_39	{'MONDO:0009746'}	{'hereditary sensory and autonomic neuropathy type 4'}	NTRK1
+indivdiual_40	{'MONDO:0014158'}	{'nephronophthisis 16'}	ANKS6
+indivdiual_41	{'MONDO:0013864', 'MONDO:0016033'}	{'Cornelia de Lange syndrome 4', 'Cornelia de Lange syndrome'}	RAD21
+indivdiual_42	{'MONDO:0013818'}	{'trichohepatoenteric syndrome 2'}	SKIC2
+indivdiual_43	{'MONDO:0010474'}	{'linear skin defects with multiple congenital anomalies 2'}	COX7B
+indivdiual_44	{'MONDO:0009825'}	{'5-oxoprolinase deficiency', 'familial Mediterranean fever'}	OPLAH
+indivdiual_45	{'MONDO:0010036'}	{'hearing loss', 'congenital secretory sodium diarrhea 3'}	SPINT2
+indivdiual_46	{'MONDO:0019570', 'MONDO:0100506'}	{'Cockayne syndrome type 2', 'Cockayne spectrum with or without cerebrooculofacioskeletal syndrome'}	ERCC6
+indivdiual_47	{'MONDO:0002244', 'MONDO:0009211'}	{'factor VII deficiency', 'congenital factor VII deficiency'}	F7
+indivdiual_48	{'MONDO:0015629', 'MONDO:0019565', 'MONDO:0019497', 'MONDO:0008668', 'MONDO:0011480', 'MONDO:0013812', 'MONDO:0013304'}	{'autosomal dominant nonsyndromic hearing loss 20', 'nonsyndromic genetic hearing loss', 'Baraitser-winter syndrome 2'}	ACTG1
+indivdiual_49	{'MONDO:0007918'}	{'microcephaly with or without chorioretinopathy, lymphedema, or intellectual disability'}	KIF11
+indivdiual_50	{'MONDO:0030866'}	{'neurodevelopmental disorder with cardiomyopathy, spasticity, and brain abnormalities'}	SHMT2
+indivdiual_51	{'MONDO:0012985'}	{'hereditary spherocytosis type 5'}	EPB42
+indivdiual_52	{'MONDO:0016226', 'MONDO:0011184'}	{'specific language disorder', 'hypercholesterolemia', 'childhood apraxia of speech'}	FOXP2
+indivdiual_53	{'MONDO:0011074'}	{'hypercholesterolemia', 'autosomal dominant nonsyndromic hearing loss 7'}	LMX1A
+indivdiual_54	{'MONDO:0012412'}	{'complement component 7 deficiency'}	C7
+indivdiual_55	{'MONDO:0014606', 'MONDO:0014699'}	{'intellectual disability-microcephaly-strabismus-behavioral abnormalities syndrome', 'intellectual disability, autosomal dominant 40'}	POGZ
+indivdiual_56	{'MONDO:0032842'}	{'Siddiqi syndrome'}	FITM2
+indivdiual_57	{'MONDO:0007759', 'MONDO:0032606', 'MONDO:0100224'}	{'mitochondrial complex 1 deficiency, nuclear type 2', 'mitochondrial complex I deficiency, nuclear type 1'}	NDUFS8
+indivdiual_58	{'MONDO:0014015', 'MONDO:0019064'}	{'hereditary spastic paraplegia 56', 'hereditary spastic paraplegia'}	CYP2U1
+indivdiual_59	{'MONDO:0014378'}	{'primary ciliary dyskinesia 29'}	CCNO
+indivdiual_60	{'MONDO:0013201'}	{'Waardenburg syndrome type 4B'}	EDN3
+indivdiual_61	{'MONDO:0014657'}	{'primary ciliary dyskinesia 32'}	RSPH3
+indivdiual_62	{'MONDO:0011400', 'MONDO:0007606', 'MONDO:0010870', 'MONDO:0011362', 'MONDO:0005021'}	{'fibrodysplasia ossificans progressiva'}	ACVR1
+indivdiual_63	{'MONDO:0044718'}	{'alkaline ceramidase 3 deficiency'}	ACER3
+indivdiual_64	{'MONDO:0014833'}	{'heart and brain malformation syndrome'}	SMG9
+indivdiual_65	{'MONDO:0008087', 'MONDO:0007311', 'MONDO:0007309'}	{'Charcot-Marie-Tooth disease type 1A', 'Charcot-Marie-Tooth disease type 1E', 'hereditary neuropathy with liability to pressure palsies'}	PMP22
+indivdiual_66	{'MONDO:0009528'}	{'chylomicron retention disease'}	SAR1B
+indivdiual_67	{'MONDO:0012943'}	{'retinitis pigmentosa 46'}	IDH3B
+indivdiual_68	{'MONDO:0032921'}	{'neurodevelopmental disorder with hypotonia, neonatal respiratory insufficiency, and thermodysregulation', 'hearing loss'}	RALGAPA1
+indivdiual_69	{'MONDO:0012392'}	{'2-methylbutyryl-CoA dehydrogenase deficiency'}	ACADSB
+indivdiual_70	{'MONDO:0032822'}	{'arrhythmogenic right ventricular dysplasia', 'arrhythmogenic right ventricular dysplasia 11', 'developmental and epileptic encephalopathy, 80'}	PIGB
+indivdiual_71	{'MONDO:0859301'}	{'neurodevelopmental disorder with craniofacial dysmorphism and skeletal defects'}	HNRNPH1
+indivdiual_72	{'MONDO:0009324'}	{'Hartnup disease'}	SLC6A19
+indivdiual_73	{'MONDO:0044316'}	{'thrombocytopenia, anemia, and myelofibrosis'}	MPIG6B
+indivdiual_74	{'MONDO:0014230'}	{'candidiasis, familial, 8'}	TRAF3IP2
+indivdiual_75	{'MONDO:0024546'}	{'hypertrophic osteoarthropathy, primary, autosomal recessive, 1'}	HPGD
+indivdiual_76	{'MONDO:0009239'}	{'hypogonadotropic hypogonadism 24 without anosmia'}	FSHB
+indivdiual_77	{'MONDO:0019497', 'MONDO:0029142'}	{'nonsyndromic genetic hearing loss', 'hearing loss, autosomal recessive 111'}	MPZL2
+indivdiual_78	{'MONDO:0013348'}	{'cone-rod dystrophy 15'}	CDHR1
+indivdiual_79	{'MONDO:0010490'}	{'SSR4-congenital disorder of glycosylation', 'hypercholesterolemia'}	SSR4
+indivdiual_80	{'MONDO:0012720', 'MONDO:0012719', 'MONDO:0009590', 'MONDO:0012517'}	{'Krabbe disease due to saposin A deficiency', 'combined PSAP deficiency', 'metachromatic leukodystrophy due to saposin B deficiency', 'Gaucher disease due to saposin C deficiency'}	PSAP
+indivdiual_81	{'MONDO:0009282'}	{'multiple acyl-CoA dehydrogenase deficiency'}	ETFB
+indivdiual_82	{'MONDO:0007672'}	{'glomuvenous malformation'}	GLMN
+indivdiual_83	{'MONDO:0007937'}	{'renal hypomagnesemia 2', 'ichthyosis vulgaris'}	FXYD2
+indivdiual_84	{'MONDO:0014303', 'MONDO:0015150'}	{'complex hereditary spastic paraplegia', 'hereditary spastic paraplegia 64'}	ENTPD1
+indivdiual_85	{'MONDO:0100296'}	{'Olmsted syndrome 1'}	TRPV3
+indivdiual_86	{'MONDO:0008689', 'MONDO:0013904', 'MONDO:0700069'}	{'muscular dystrophy-dystroglycanopathy (congenital with brain and eye anomalies), type a, 8', 'myopathy caused by variation in POMGNT2'}	POMGNT2
+indivdiual_87	{'MONDO:0015629', 'MONDO:0014875', 'MONDO:0019565', 'MONDO:0008668', 'MONDO:0013304'}	{'hyperaldosteronism, familial, type IV'}	CACNA1H
+indivdiual_88	{'MONDO:0009080'}	{'split hand-foot malformation 1 with sensorineural hearing loss'}	DLX5
+indivdiual_89	{'MONDO:0024551'}	{'X-linked lymphoproliferative disease due to SH2D1A deficiency'}	SH2D1A
+indivdiual_90	{'MONDO:0010066'}	{'familial isolated congenital asplenia'}	RPSA
+indivdiual_91	{'MONDO:0019118', 'MONDO:0012004', 'MONDO:0044271', 'MONDO:0011877', 'MONDO:0011151', 'MONDO:0007767', 'MONDO:0007768', 'MONDO:0044327', 'MONDO:0014508', 'MONDO:0007764'}	{'hyperparathyroidism 2 with jaw tumors', 'hyperparathyroidism 1', 'parathyroid gland carcinoma'}	CDC73
+indivdiual_92	{'MONDO:0012110'}	{'hearing loss', 'growth delay due to insulin-like growth factor type 1 deficiency'}	IGF1
+indivdiual_93	{'MONDO:0009666', 'MONDO:0011001', 'MONDO:0011377', 'MONDO:0007240', 'MONDO:0011003', 'MONDO:0015263', 'MONDO:0019171', 'MONDO:0005021'}	{'holocarboxylase synthetase deficiency'}	HLCS
+indivdiual_94	{'MONDO:0011113'}	{'Charcot-Marie-Tooth disease type 4C'}	SH3TC2
+indivdiual_95	{'MONDO:0009878'}	{'pituitary hormone deficiency, combined, 2'}	PROP1
+indivdiual_96	{'MONDO:0020525', 'MONDO:0009734', 'MONDO:0009415', 'MONDO:0015967', 'MONDO:0030088', 'MONDO:0007455', 'MONDO:0012480', 'MONDO:0012557'}	{'cardiomyopathy-hypotonia-lactic acidosis syndrome'}	SLC25A3
+indivdiual_97	{'MONDO:0054817'}	{'leukodystrophy, hypomyelinating, 17'}	AIMP2
+indivdiual_98	{'MONDO:0014306', 'MONDO:0100317'}	{'deficiency of adenosine deaminase 2', 'vasculitis due to ADA2 deficiency'}	ADA2
+indivdiual_99	{'MONDO:0009723', 'MONDO:0009503'}	{'Leigh syndrome', 'pyruvate dehydrogenase E3-binding protein deficiency'}	PDHX

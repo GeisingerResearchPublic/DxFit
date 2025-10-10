@@ -1,0 +1,77 @@
+import os, sys, unittest
+import pandas as pd
+
+from dxfit.utils import generate_ngrams, combine_disorder_icd, get_dx_match
+
+
+class TestDxFit(unittest.TestCase):
+    ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+    TEST_DATA_DIR = os.path.join(ROOT_DIR, 'data')
+
+    # read in test data
+    test_icd_file = os.path.join(TEST_DATA_DIR, 'individual_icd.tsv')
+    test_disorder_file = os.path.join(TEST_DATA_DIR, 'individual_genetic_disorder.tsv')
+    test_common_terms_file = os.path.join(TEST_DATA_DIR, 'common_terms.txt')
+
+    # read in terms to ignore due to common linguistic matches
+    with open(os.path.expanduser(test_common_terms_file), 'r') as file:
+        common_terms = [line.strip() for line in file]
+
+    def test_combine_data(self):
+        result = combine_disorder_icd(TestDxFit.test_disorder_file, TestDxFit.test_icd_file)
+        self.assertTrue(result.shape[1] == 6)
+        self.assertTrue(all([c in result.columns for c in ['individual_id', 'disease_curie', 'disease_title', 'gene_symbol', 'DX_CD', 'DX_NM']]))
+
+
+    def test_generate_ngrams(self):
+        s = "abcdefghij"
+        result = generate_ngrams(s, 2)
+        self.assertEqual(result, ['ab', 'bc', 'cd', 'de', 'ef', 'fg', 'gh', 'hi', 'ij'])
+
+
+    def test_remove_common_linguistic_matches(self):
+        test_data = [
+            {
+                'dx_gene_match': None,
+                'dx_match': 'No Dx Match',
+                'disease_title': {'chronic fever', 'neurofibromatosis'},
+                'jaccard_score': 1,
+                'similarity_score': 0,
+                'common_terms': TestDxFit.common_terms,
+                'test_name': 'No Dx Fit due to common linguistic match for jaccard',
+                'expected_match': 'No DxFit',
+            },
+            {
+                'dx_gene_match': None,
+                'dx_match': 'No Dx Match',
+                'disease_title': {'chronic fever', 'neurofibromatosis'},
+                'jaccard_score': 1,
+                'similarity_score': 0,
+                'common_terms': ['abcdefg'],
+                'test_name': 'Jaccard match since no removal of common terms',
+                'expected_match': 'Jaccard Similarity',
+            },
+            {
+                'dx_gene_match': None,
+                'dx_match': 'Exact Dx Match',
+                'disease_title': {'chronic fever', 'neurofibromatosis'},
+                'jaccard_score': 1,
+                'similarity_score': 0,
+                'common_terms': ['abcdefg'],
+                'test_name': 'Exact Dx Matc since it is prioritized over Jaccard',
+                'expected_match': 'Exact Dx Match',
+            },
+        ]
+
+        for subtest in test_data:
+            with self.subTest(msg=subtest['test_name']):
+                row = pd.Series(subtest)
+                common_terms = subtest['common_terms']
+                expected_match = subtest['expected_match']
+                result = get_dx_match(row, common_terms=common_terms)
+                self.assertEqual(result, expected_match)
+
+
+
+if __name__ == '__main__':
+    unittest.main()

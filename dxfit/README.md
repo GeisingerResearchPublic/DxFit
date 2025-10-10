@@ -1,0 +1,85 @@
+# DxFit: Disease Matching and Similarity Scoring Tool
+DxFit is a Python-based tool for matching individual disorder (Mondo) and ICD data to Mondo disease ontology terms using graph-based proximity and NLP-based semantic similarity scoring. It integrates ontology mapping, string preprocessing, and similarity metrics to prioritize disease matches.
+
+## Installation
+**1. Clone the repository**
+```
+git clone https://github.com/your-org/dxfit.git
+cd dxfit
+```
+**2. Create and activate the Conda environment**
+
+A dxfit_environment.yml file will be provided. Use it to create the environment:
+```
+conda env create -f dxfit_environment.yml
+conda activate dxfit
+```
+**3. Install SpaCy and download the language model**
+
+DxFit uses SpaCy for NLP preprocessing. After activating the environment, download [en_core_sci_md](https://s3-us-west-2.amazonaws.com/ai2-s2-scispacy/releases/v0.5.4/en_core_sci_md-0.5.4.tar.gz) and run:
+```
+pip install /path/to/en_core_sci_md.<version>.tar.gz
+```
+If you plan to use a different SpaCy model, update the config or CLI argument accordingly.
+
+**4. Install local DxFit package**
+```
+pip install .
+```
+
+## Test Install
+From the project root directory `DxFit`, run:
+```
+python -m unittest ./tests/test_dxfit.py
+```
+**Warning:**  The first time DxFit is run, if there is no directory `~/.DxFit/` with `config.ini`, an error will occur. The directory will be created and default input files will be copied there. 
+
+Once default files are copied to `~/.DxFit/data` and the user has downloaded the pruned mondo file and saved it there, then the following can be run:
+End-to-end test with output
+```
+cd ..
+python -m DxFit \
+--disorder_file ./DxFit/tests/data/individual_genetic_disorder.tsv \
+--icd_file ./DxFit/tests/data/individual_icd.tsv \
+--output_file ./DxFit/tests/data/test_output.tsv
+```
+
+## Usage
+Run the tool from the command line:
+```
+python -m DxFit \
+--pruned_mondo_file path/to/pruned_mondo.pkl \
+--disorder_file path/to/disorder_file.tsv \
+--icd_file path/to/icd_file.tsv \
+--icd_mondo_map_file path/to/icd_mondo_map.tsv \
+--custom_stopwords_file path/to/custom_stopwords.txt \
+--discard_terms_file path/to/discard_terms.txt \
+--common_terms_file path/to/common_terms.txt \
+--output_file path/to/DxFit_output.txt \
+--nlp_model en_core_web_sm
+```
+## Arguments
+| Argument                  | Description                                              |
+|---------------------------|----------------------------------------------------------|
+| `--pruned_mondo_file`     | Pickled NetworkX graph of pruned Mondo ontology.         |
+| `--disorder_file`         | TSV file with individual disorder data.                  |
+| `--icd_file`              | TSV file with individual ICD data.                       |
+| `--icd_mondo_map_file`    | TSV file mapping ICD codes to Mondo IDs.                 |
+| `--custom_stopwords_file` | Text file with additional stopwords.                     |
+| `--discard_terms_file`    | Text file with terms to exclude from NLP processing.     |
+| `--common_terms_file`     | Text file with terms to exclude from linguistic matching. |
+| `--output_file`           | Output file name.                                        |
+| `--nlp_model`             | SpaCy model name (e.g., `en_core_web_sm`).               |
+
+
+## Outputs
+* Annotated dataframe with DxFit prioritization
+* Similarity scores (SpaCy embeddings and Jaccard)
+* Optional visualizations (if enabled)
+
+## Dependencies
+* Python 3.8+
+* pandas, numpy, tqdm, networkx
+* SpaCy
+* plotnine (for visualization)
+* obonet (for ontology parsing)

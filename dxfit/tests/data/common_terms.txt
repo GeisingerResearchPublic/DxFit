@@ -1,0 +1,7 @@
+anemia
+obesity
+fever
+cancer
+carcinoma
+tumor
+diabetes

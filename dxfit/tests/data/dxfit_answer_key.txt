@@ -1,0 +1,101 @@
+individual_id	DxFit
+indivdiual_0	No Dx Match
+indivdiual_1	No Dx Match
+indivdiual_2	Gene Dx Match
+indivdiual_3	No Dx Match
+indivdiual_4	No Dx Match
+indivdiual_5	No Dx Match
+indivdiual_6	No Dx Match
+indivdiual_7	Exact Dx Match
+indivdiual_8	No Dx Match
+indivdiual_9	No Dx Match
+indivdiual_10	No Dx Match
+indivdiual_11	No Dx Match
+indivdiual_12	No Dx Match
+indivdiual_13	Near Dx Match (1 away)
+indivdiual_14	No Dx Match
+indivdiual_15	Exact Dx Match
+indivdiual_16	No Dx Match
+indivdiual_17	No Dx Match
+indivdiual_18	No Dx Match
+indivdiual_19	No Dx Match
+indivdiual_20	No Dx Match
+indivdiual_21	Near Dx Match (1 away)
+indivdiual_22	No Dx Match
+indivdiual_23	Similar Word Embedding
+indivdiual_24	No Dx Match
+indivdiual_25	No Dx Match
+indivdiual_26	No Dx Match
+indivdiual_27	No Dx Match
+indivdiual_28	No Dx Match
+indivdiual_29	No Dx Match
+indivdiual_30	Near Dx Match (2 away)
+indivdiual_31	No Dx Match
+indivdiual_32	No Dx Match
+indivdiual_33	No Dx Match
+indivdiual_34	No Dx Match
+indivdiual_35	No Dx Match
+indivdiual_36	Near Dx Match (1 away)
+indivdiual_37	Near Dx Match (2 away)
+indivdiual_38	No Dx Match
+indivdiual_39	No Dx Match
+indivdiual_40	No Dx Match
+indivdiual_41	No Dx Match
+indivdiual_42	No Dx Match
+indivdiual_43	Gene Dx Match
+indivdiual_44	No Dx Match
+indivdiual_45	Similar Word Embedding
+indivdiual_46	No Dx Match
+indivdiual_47	No Dx Match
+indivdiual_48	Similar Word Embedding
+indivdiual_49	No Dx Match
+indivdiual_50	No Dx Match
+indivdiual_51	No Dx Match
+indivdiual_52	Jaccard Similarity
+indivdiual_53	Gene Dx Match
+indivdiual_54	No Dx Match
+indivdiual_55	No Dx Match
+indivdiual_56	No Dx Match
+indivdiual_57	Near Dx Match (1 away)
+indivdiual_58	No Dx Match
+indivdiual_59	No Dx Match
+indivdiual_60	No Dx Match
+indivdiual_61	No Dx Match
+indivdiual_62	Exact Dx Match
+indivdiual_63	No Dx Match
+indivdiual_64	No Dx Match
+indivdiual_65	Near Dx Match (2 away)
+indivdiual_66	No Dx Match
+indivdiual_67	No Dx Match
+indivdiual_68	Near Dx Match (2 away)
+indivdiual_69	No Dx Match
+indivdiual_70	Similar Word Embedding
+indivdiual_71	No Dx Match
+indivdiual_72	Near Dx Match (2 away)
+indivdiual_73	No Dx Match
+indivdiual_74	No Dx Match
+indivdiual_75	No Dx Match
+indivdiual_76	No Dx Match
+indivdiual_77	No Dx Match
+indivdiual_78	Near Dx Match (1 away)
+indivdiual_79	Jaccard Similarity
+indivdiual_80	No Dx Match
+indivdiual_81	No Dx Match
+indivdiual_82	No Dx Match
+indivdiual_83	Similar Word Embedding
+indivdiual_84	Gene Dx Match
+indivdiual_85	No Dx Match
+indivdiual_86	Near Dx Match (2 away)
+indivdiual_87	Near Dx Match (1 away)
+indivdiual_88	No Dx Match
+indivdiual_89	No Dx Match
+indivdiual_90	No Dx Match
+indivdiual_91	Exact Dx Match
+indivdiual_92	No Dx Match
+indivdiual_93	Exact Dx Match
+indivdiual_94	No Dx Match
+indivdiual_95	Gene Dx Match
+indivdiual_96	Near Dx Match (1 away)
+indivdiual_97	No Dx Match
+indivdiual_98	No Dx Match
+indivdiual_99	No Dx Match
