@@ -1,7 +1,7 @@
 import os, sys, unittest
 import pandas as pd
 
-from dxfit.utils import generate_ngrams, combine_disorder_icd, get_dx_match
+from dxfit.utils import generate_ngrams, combine_disorder_icd, get_dx_match, get_gene_name_match
 
 
 class TestDxFit(unittest.TestCase):
@@ -12,6 +12,7 @@ class TestDxFit(unittest.TestCase):
     test_icd_file = os.path.join(TEST_DATA_DIR, 'individual_icd.tsv')
     test_disorder_file = os.path.join(TEST_DATA_DIR, 'individual_genetic_disorder.tsv')
     test_common_terms_file = os.path.join(TEST_DATA_DIR, 'common_terms.txt')
+    test_notes_file = os.path.join(TEST_DATA_DIR, 'individual_notes.tsv')
 
     # read in terms to ignore due to common linguistic matches
     with open(os.path.expanduser(test_common_terms_file), 'r') as file:
@@ -70,6 +71,26 @@ class TestDxFit(unittest.TestCase):
                 expected_match = subtest['expected_match']
                 result = get_dx_match(row, common_terms=common_terms)
                 self.assertEqual(result, expected_match)
+
+
+    def test_note_text_gene_match(self):
+        positive_indices = [28, 92, 98, 95, 84]
+        data = combine_disorder_icd(TestDxFit.test_disorder_file, TestDxFit.test_icd_file, TestDxFit.test_notes_file)
+        data['note_text'] = data.note_text.apply(lambda s: {s})
+        data['note_gene_match'], data['note_gene_match_name'] = zip(
+            *data.progress_apply(get_gene_name_match,
+            dx_nm_col='note_text', axis=1)
+        )
+
+        # Assert True for positive indices
+        for idx in positive_indices:
+            self.assertTrue(data['note_gene_match'].loc[idx], f"Expected True for index {idx}")
+
+        # Assert False for all other indices
+        all_indices = set(data.index)
+        negative_indices = all_indices - set(positive_indices)
+        for idx in negative_indices:
+            self.assertFalse(data['note_gene_match'].loc[idx], f"Expected False for index {idx}")
 
 
 

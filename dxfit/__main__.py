@@ -11,6 +11,7 @@ def main(main_args):
     pruned_mondo_file =  main_args.pruned_mondo_file
     disorder_file =  main_args.disorder_file
     icd_file =  main_args.icd_file
+    notes_file =  main_args.notes_file
     icd_mondo_map_file =  main_args.icd_mondo_map_file
     custom_stopwords_file = main_args.custom_stopwords_file
     discard_terms_file = main_args.discard_terms_file
@@ -19,7 +20,7 @@ def main(main_args):
     nlp_model = main_args.nlp_model
 
     # combine disorders with ICD for an individual
-    df = combine_disorder_icd(disorder_file, icd_file)
+    df = combine_disorder_icd(disorder_file, icd_file, notes_file)
 
     # read in icd_mondo_map and make lookup dictionary
     mondo_icd_df = pd.read_table(icd_mondo_map_file)
@@ -89,6 +90,8 @@ if __name__ == "__main__":
                         default=cfg['FILES']['INDV_DISORDER_FILE'], type=str)
     parser.add_argument("-i", "--icd_file", help="Full path to .tsv input file name for ICD file",
                         default=cfg['FILES']['INDV_ICD_FILE'], type=str)
+    parser.add_argument("-f", "--notes_file", help="Full path to .tsv input file name for clinical notes",
+                        default=cfg['FILES'].get('INDV_NOTES_FILE', None), type=str)
     parser.add_argument("-m", "--icd_mondo_map_file", help="Full path to .txt input file name ICD to Mondo map",
                         default=cfg['FILES']['ICD_MONDO_MAP_FILE'], type=str)
     parser.add_argument("-s", "--custom_stopwords_file", help="Full path to .txt input file name for list of custom stopwords to remove from ICD descriptions",
@@ -97,6 +100,7 @@ if __name__ == "__main__":
                         default=cfg['FILES']['DISCARD_TERMS_FILE'], type=str)
     parser.add_argument("-c", "--common_terms_file", help="Full path to .txt input file name for list of common terms to ignore during linguistic matching",
                         default=cfg['FILES']['COMMON_TERMS_FILE'], type=str)
+
     parser.add_argument("-o", "--output_file", help="Full path to .txt output file name",
                         default=cfg['FILES']['OUTPUT_FILE'], type=str)
 
@@ -106,5 +110,8 @@ if __name__ == "__main__":
 
     # Read arguments from command line
     args = parser.parse_args()
+
+    if args.notes_file == "None":
+        args.notes_file = None
 
     main(args)

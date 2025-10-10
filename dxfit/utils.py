@@ -14,7 +14,7 @@ from .config import logger
 tqdm.pandas(desc="Processing rows")
 
 
-def combine_disorder_icd(disorder_file, icd_file):
+def combine_disorder_icd(disorder_file, icd_file, notes_file=None):
     """ read in disorder_file and icd_file, clean set fields, match on individual ID """
     disorders = pd.read_table(disorder_file)
     icds = pd.read_table(icd_file)
@@ -22,6 +22,10 @@ def combine_disorder_icd(disorder_file, icd_file):
     set_cols = ['DX_CD', 'DX_NM', 'disease_curie', 'disease_title']
     for col in set_cols:
         df[col] = df[col].apply(ast.literal_eval)
+
+    if notes_file:
+        notes = pd.read_table(notes_file)
+        df = df.merge(notes, on='individual_id', how='left')
 
     logger.info(f"Number of individuals with disorders and ICD: {len(df)}")
 
@@ -307,6 +311,9 @@ def get_gene_name_match(row, dx_nm_col='DX_NM'):
 def get_dx_match(row, suffix="", min_sim_score=0.8, common_terms=[]):
     if row[f'dx_gene_match{suffix}']:
         return 'Gene Dx Match'
+    if f'note_gene_match{suffix}' in row.keys():
+        if row[f'note_gene_match{suffix}']:
+            return 'Gene Note Match'
     if row[f'dx_match{suffix}'] in ['Exact Dx Match']:
         return row[f'dx_match{suffix}']
     if not len(common_terms) > 0 or not any(any(term in title.lower() for term in common_terms) for title in row[f'disease_title{suffix}']):  ## if not worrying about common phenotypes or disease does not have common phenotypes
@@ -354,6 +361,11 @@ def get_dxfit(data, g, mondo, similarity_score_lookup, jaccard_score_lookup, com
     logger.info('Done getting jaccard matches')
 
     data['dx_gene_match'], data['dx_gene_match_name'] = zip(*data.progress_apply(get_gene_name_match, axis=1))
+    # if notes exist, check for gene name matches
+    if 'note_text' in data.columns:
+        data['note_text'] = data.note_text.apply(lambda s: {s})
+        data['note_gene_match'], data['note_gene_match_name'] = zip(*data.progress_apply(get_gene_name_match, dx_nm_col='note_text', axis=1))
+
     logger.info('Done getting gene name matches')
 
     data['DxFit'] = data.progress_apply(get_dx_match, suffix='', common_terms=common_terms, axis=1)
