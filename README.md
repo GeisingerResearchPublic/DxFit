@@ -11,8 +11,8 @@ cd dxfit
 
 A dxfit_environment.yml file will be provided. Use it to create the environment:
 ```
-conda env create -f dxfit_environment.yml
-conda activate dxfit
+conda env create -f dxfit_env.yml
+conda activate dxfit_env
 ```
 **3. Install SpaCy and download the language model**
 
@@ -24,21 +24,20 @@ If you plan to use a different SpaCy model, update the config or CLI argument ac
 
 **4. Install local DxFit package**
 ```
-pip install .
+pip install ./dxfit/
 ```
 
 ## Test Install
 From the project root directory `DxFit`, run:
 ```
-python -m unittest ./tests/test_dxfit.py
+python -m unittest ./dxfit/tests/test_dxfit.py
 ```
 **Warning:**  The first time DxFit is run, if there is no directory `~/.DxFit/` with `config.ini`, an error will occur. The directory will be created and default input files will be copied there. 
 
 Once default files are copied to `~/.DxFit/data` and the user has downloaded the pruned mondo file and saved it there, then the following can be run:
 End-to-end test with output
 ```
-cd ..
-python -m DxFit \
+python -m dxfit \
 --disorder_file ./DxFit/tests/data/individual_genetic_disorder.tsv \
 --icd_file ./DxFit/tests/data/individual_icd.tsv \
 --output_file ./DxFit/tests/data/test_output.tsv
@@ -47,7 +46,7 @@ python -m DxFit \
 ## Usage
 Run the tool from the command line:
 ```
-python -m DxFit \
+python -m dxfit \
 --pruned_mondo_file path/to/pruned_mondo.pkl \
 --disorder_file path/to/disorder_file.tsv \
 --icd_file path/to/icd_file.tsv \
@@ -78,7 +77,7 @@ python -m DxFit \
 * Optional visualizations (if enabled)
 
 ## Dependencies
-* Python 3.8+
+* Python 3.9+
 * pandas, numpy, tqdm, networkx
 * SpaCy
 * plotnine (for visualization)
