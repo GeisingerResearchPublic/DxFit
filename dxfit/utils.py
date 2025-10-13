@@ -9,14 +9,18 @@ from .matching_utils import *
 tqdm.pandas(desc="Processing rows")
 
 
-def combine_disorder_icd(disorder_file, icd_file):
+def combine_disorder_icd(disorder_file, icd_file, notes_file=None):
     """
     Reads disorder and ICD files, parses set-like fields, and merges the files on individual ID.
 
     :param disorder_file: str, Path to the disorder file.
     :param icd_file: str, Path to the ICD file.
+    :param notes_file: str, Optional, path to the ICD file.
     :return:df: pd.DataFrame: Merged dataframe with parsed fields.
     """
+    logger.info(f"Using disorder file: {disorder_file}")
+    logger.info(f"Using ICD file: {icd_file}")
+
     disorders = pd.read_table(disorder_file)
     icds = pd.read_table(icd_file)
     df = disorders.merge(icds, on='individual_id', how='inner')
@@ -25,6 +29,7 @@ def combine_disorder_icd(disorder_file, icd_file):
         df[col] = df[col].apply(ast.literal_eval)
 
     if notes_file:
+        logger.info(f"Using notes file: {notes_file}")
         notes = pd.read_table(notes_file)
         df = df.merge(notes, on='individual_id', how='left')
 

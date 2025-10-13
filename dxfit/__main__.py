@@ -112,10 +112,9 @@ if __name__ == "__main__":
                         default=cfg['FILES']['DISCARD_TERMS_FILE'], type=str)
     parser.add_argument("-c", "--common_terms_file", help="Full path to .txt input file name for list of common terms to ignore during linguistic matching",
                         default=cfg['FILES']['COMMON_TERMS_FILE'], type=str)
-
     parser.add_argument("-o", "--output_file", help="Full path to .txt output file name",
                         default=cfg['FILES']['OUTPUT_FILE'], type=str)
-    parser.add_argument("-f", "--plot_output_file", help="Full path to .txt output file name",
+    parser.add_argument("--plot_output_file", help="Full path to .txt output file name",
                         default=cfg['FILES'].get('PLOT_OUTPUT_FILE', None), type=str)
 
     # other parameters

@@ -59,7 +59,7 @@ class TestDxFit(unittest.TestCase):
                 'jaccard_score': 1,
                 'similarity_score': 0,
                 'common_terms': ['abcdefg'],
-                'test_name': 'Exact Dx Matc since it is prioritized over Jaccard',
+                'test_name': 'Exact Dx Match since it is prioritized over Jaccard',
                 'expected_match': 'Exact Dx Match',
             },
         ]
