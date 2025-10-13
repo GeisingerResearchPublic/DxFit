@@ -16,6 +16,7 @@ def main(main_args):
     discard_terms_file = main_args.discard_terms_file
     common_terms_file = main_args.common_terms_file
     output_file = main_args.output_file
+    plot_output_file = main_args.plot_output_file
     nlp_model = main_args.nlp_model
 
     # combine disorders with ICD for an individual
@@ -73,6 +74,17 @@ def main(main_args):
     logger.info(df.DxFit.value_counts())
 
     df.drop(['monarch_mondo', 'monarch_mondo_count', 'gene_disease_key', 'dx_match'], axis=1).to_csv(output_file, sep='\t', index=False)
+
+    if plot_output_file is not None:
+        dx_match_df = get_dxfit_stacked_bar(
+            data=df,
+            match_col='DxFit',
+            remove_categories=['No DxFit'],
+            title='DxFit',
+            file_name=plot_output_file,
+            height=6
+        )
+
     logger.info(f'Done writing output to {output_file}')
 
 
@@ -87,7 +99,7 @@ if __name__ == "__main__":
                         default=cfg['FILES']['PRUNED_MONDO_FILE'], type=str)
     parser.add_argument("-d", "--disorder_file", help="Full path to .tsv input file name for disorder file",
                         default=cfg['FILES']['INDV_DISORDER_FILE'], type=str)
-    parser.add_argument("-i", "--icd_file", help="Full path to .tsv input file name for ICD file",
+    parser.add_argument("-i", "--icd_file", help="Full path to .tsv input file name for ICD file. Optional: include column named 'cohort' to indicate whether individual is case or control.",
                         default=cfg['FILES']['INDV_ICD_FILE'], type=str)
     parser.add_argument("-m", "--icd_mondo_map_file", help="Full path to .txt input file name ICD to Mondo map",
                         default=cfg['FILES']['ICD_MONDO_MAP_FILE'], type=str)
@@ -99,6 +111,8 @@ if __name__ == "__main__":
                         default=cfg['FILES']['COMMON_TERMS_FILE'], type=str)
     parser.add_argument("-o", "--output_file", help="Full path to .txt output file name",
                         default=cfg['FILES']['OUTPUT_FILE'], type=str)
+    parser.add_argument("-f", "--plot_output_file", help="Full path to .txt output file name",
+                        default=cfg['FILES'].get('PLOT_OUTPUT_FILE', None), type=str)
 
     # other parameters
     parser.add_argument("-n", "--nlp_model", help="name of NLP model to use, must be loaded in environment first",
