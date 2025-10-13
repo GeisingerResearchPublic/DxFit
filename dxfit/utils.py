@@ -66,6 +66,7 @@ def get_dxfit_stacked_bar(
 
     confident_dx_match_types = [
         'Gene Dx Match',
+        'Gene Note Match',
         'Exact Dx Match',
         'Jaccard Similarity',
         'Similar Word Embedding',
@@ -84,6 +85,7 @@ def get_dxfit_stacked_bar(
 
     order = [
         'Gene Dx Match',
+        'Gene Note Match',
         'Exact Dx Match',
         'Jaccard Similarity',
         'Similar Word Embedding',
@@ -91,7 +93,7 @@ def get_dxfit_stacked_bar(
         'Near Dx Match (2 away)',
         'No DxFit',
     ]
-    order = [item for item in order if item not in remove_categories]
+    order = [item for item in order if item not in remove_categories and item in dx_match_df[match_col].unique()]
     order.reverse()
 
     dx_match_df[match_col] = pd.Categorical(dx_match_df[match_col], categories=order, ordered=True)
@@ -113,12 +115,18 @@ def get_dxfit_stacked_bar(
 
     alpha_dict = {
         'Gene Dx Match': 0.6,
+        'Gene Note Match': 0.68,
         'Exact Dx Match': 0.75,
         'Jaccard Similarity': 0.88,
         'Similar Word Embedding': 1,
         'Near Dx Match (1 away)': 0.75,
         'Near Dx Match (2 away)': 1,
     }
+    # Create a copy of the original dictionary's keys
+    keys_to_remove = [key for key in alpha_dict.keys() if key not in order]
+
+    for key in keys_to_remove:
+        del alpha_dict[key]
 
     alpha_for_legend = list(alpha_dict.values())
     alpha_for_legend.reverse()
@@ -146,7 +154,7 @@ def get_dxfit_stacked_bar(
             alpha=guide_legend(
                 title="",  # Custom legend title
                 override_aes={
-                    "fill": [colors[1]] * 2 + [colors[0]] * 4,
+                    "fill": [colors[1]] * (~dx_match_df.confidence_dx_match_type).sum() + [colors[0]] * dx_match_df.confidence_dx_match_type.sum(),
                     "alpha": alpha_for_legend,
                     "label": None,
                 }  # Custom legend colors
