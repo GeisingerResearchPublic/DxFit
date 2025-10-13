@@ -31,10 +31,10 @@ def combine_disorder_icd(disorder_file, icd_file):
 
 def get_dxfit_stacked_bar(
         data,
-        col='DxFit',
-        remove_categories=['No Dx Match'],
+        match_col='DxFit',
+        remove_categories=['No DxFit'],
         title='DxFit',
-        file_name='queried_dxfit',
+        file_name='DxFit.png',
         height=6,
 ):
     """
@@ -49,16 +49,29 @@ def get_dxfit_stacked_bar(
     :param height: int, Plot height.
     :return dx_match_df: pd.DataFrame: Data used for plotting.
     """
-    if 'is_t12' not in data.columns:
-        data['is_t12'] = True
 
-    dx_match_df = pd.DataFrame(data.groupby(['is_t12'])[col].value_counts(normalize=True)).rename(
-        columns={col: 'fraction'}).reset_index()
-    dx_match_df['is_t12_cat'] = dx_match_df.is_t12
-    dx_match_df['is_t12_cat'] = pd.Categorical(
-        dx_match_df.is_t12_cat)  # , categories=['Molecular\nPositive', 'Random\nControl'], ordered=True)
-    dx_match_df = dx_match_df.loc[~dx_match_df[col].isin(remove_categories)].copy()
-    dx_match_df['confidence_dx_match_type'] = dx_match_df[col].isin(confident_dx_match_types)
+    colors = [
+        '#798E87',
+        '#C27D38',
+    ]
+
+    confident_dx_match_types = [
+        'Gene Dx Match',
+        'Exact Dx Match',
+        'Jaccard Similarity',
+        'Similar Word Embedding',
+    ]
+
+    if not 'cohort' in data.columns:
+        cohort_col = 'cohort'
+        data[cohort_col] = True
+
+    dx_match_df = pd.DataFrame(data.groupby([cohort_col])[match_col].value_counts(normalize=True)).rename(
+        columns={match_col: 'fraction'}).reset_index()
+    dx_match_df['cohort_cat'] = dx_match_df[cohort_col]
+    dx_match_df['cohort_cat'] = pd.Categorical(dx_match_df.cohort_cat)
+    dx_match_df = dx_match_df.loc[~dx_match_df[match_col].isin(remove_categories)].copy()
+    dx_match_df['confidence_dx_match_type'] = dx_match_df[match_col].isin(confident_dx_match_types)
 
     order = [
         'Gene Dx Match',
@@ -67,22 +80,22 @@ def get_dxfit_stacked_bar(
         'Similar Word Embedding',
         'Near Dx Match (1 away)',
         'Near Dx Match (2 away)',
-        'No Dx Match',
+        'No DxFit',
     ]
     order = [item for item in order if item not in remove_categories]
     order.reverse()
 
-    dx_match_df[col] = pd.Categorical(dx_match_df[col], categories=order, ordered=True)
-    df_total = dx_match_df[(~dx_match_df[col].isin(remove_categories)) & (~dx_match_df[col].isna()) & (
+    dx_match_df[match_col] = pd.Categorical(dx_match_df[match_col], categories=order, ordered=True)
+    df_total = dx_match_df[(~dx_match_df[match_col].isin(remove_categories)) & (~dx_match_df[match_col].isna()) & (
         dx_match_df.confidence_dx_match_type)].groupby(
-        'is_t12_cat').proportion.sum().reset_index()  ## counts without low confidence match types
-    df_total2 = dx_match_df[(~dx_match_df[col].isin(remove_categories)) & (~dx_match_df[col].isna())].groupby(
-        'is_t12_cat').proportion.sum().reset_index()  ## counts with low confidence match types
+        'cohort_cat', observed=True).proportion.sum().reset_index()  ## counts without low confidence match types
+    df_total2 = dx_match_df[(~dx_match_df[match_col].isin(remove_categories)) & (~dx_match_df[match_col].isna())].groupby(
+        'cohort_cat', observed=True).proportion.sum().reset_index()  ## counts with low confidence match types
     df_total = pd.concat([df_total, df_total2])
-    multiplier = dx_match_df.is_t12_cat.nunique()
+    multiplier = dx_match_df.cohort_cat.nunique()
     df_total['confidence_dx_match_type'] = [True] * multiplier + [False] * multiplier
     df_total['pretty_label'] = df_total.proportion.apply(lambda s: f'{round(100 * s, 1)}%')
-    df_total[col] = 'Near Dx Match (2 away)'
+    df_total[match_col] = 'Near Dx Match (2 away)'
 
     color_dict = {
         True: colors[0],
@@ -102,37 +115,37 @@ def get_dxfit_stacked_bar(
     alpha_for_legend.reverse()
 
     plot = (
-            ggplot(dx_match_df, aes(x='is_t12_cat', y='proportion', fill='confidence_dx_match_type', alpha=col))
-            + geom_bar(stat='identity', show_legend={"fill": False, "alpha": True})
-            + geom_text(df_total, aes(label='pretty_label', x='is_t12_cat', y='proportion'), nudge_y=0.005,
-                        show_legend=False, size=14)
-            + scale_fill_manual(color_dict)
-            + scale_alpha_manual(alpha_dict)
-            + theme_classic(base_size=16)
-            + theme(
-        plot_title=element_text(hjust=0.5, face="bold"),
-        legend_title=element_blank(),
-        text=element_text(size=16),
-        axis_text_x=element_text(angle=30, hjust=1),
-        figure_size=(8, 6)
-    )
-            + xlab("")
-            + ylab('Percentage of Cohort')
-            + ggtitle(title)
-            + guides(
-        fill=None,
-        alpha=guide_legend(
-            title="",  # Custom legend title
-            override_aes={
-                "fill": [colors[1]] * 2 + [colors[0]] * 4,
-                "alpha": alpha_for_legend,
-                "label": None,
-            }  # Custom legend colors
+        ggplot(dx_match_df, aes(x='cohort_cat', y='proportion', fill='confidence_dx_match_type', alpha=match_col))
+        + geom_bar(stat='identity', show_legend={"fill": False, "alpha": True})
+        + geom_text(df_total, aes(label='pretty_label', x='cohort_cat', y='proportion'), nudge_y=0.005,
+                    show_legend=False, size=14)
+        + scale_fill_manual(color_dict)
+        + scale_alpha_manual(alpha_dict)
+        + theme_classic(base_size=16)
+        + theme(
+            plot_title=element_text(hjust=0.5, face="bold"),
+            legend_title=element_blank(),
+            text=element_text(size=16),
+            axis_text_x=element_text(angle=30, hjust=1),
+            figure_size=(8, 6)
         )
-    )
+        + xlab("")
+        + ylab('Percentage of Cohort')
+        + ggtitle(title)
+        + guides(
+            fill=None,
+            alpha=guide_legend(
+                title="",  # Custom legend title
+                override_aes={
+                    "fill": [colors[1]] * 2 + [colors[0]] * 4,
+                    "alpha": alpha_for_legend,
+                    "label": None,
+                }  # Custom legend colors
+            )
+        )
     )
 
     plot.show()
-    plot.save(f"{base_dir}/plots/dx_match_{file_name}.png", width=6.4, height=height, dpi=300)  # Save as PNG file
+    plot.save(file_name, width=6.4, height=height, dpi=300)  # Save as PNG file
 
     return dx_match_df
