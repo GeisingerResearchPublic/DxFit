@@ -5,7 +5,7 @@ import pandas as pd
 import pickle
 from tqdm import tqdm
 
-def prune_mondo():
+def prune_mondo(mondo):
     # root term in MONDO for human disease
     root_term = 'MONDO:0700096'
 
@@ -27,10 +27,6 @@ def prune_mondo():
     edge_types = [
         'is_a',
     ]
-
-    # Read the mondo ontology
-    url = 'http://purl.obolibrary.org/obo/mondo.obo'
-    mondo = obonet.read_obo(url)
 
     # keep only human disease terms
     # Find all descendants of the root term
