@@ -9,20 +9,29 @@ from .matching_utils import *
 tqdm.pandas(desc="Processing rows")
 
 
-def combine_disorder_icd(disorder_file, icd_file):
+def combine_disorder_icd(disorder_file, icd_file, notes_file=None):
     """
     Reads disorder and ICD files, parses set-like fields, and merges the files on individual ID.
 
     :param disorder_file: str, Path to the disorder file.
     :param icd_file: str, Path to the ICD file.
+    :param notes_file: str, Optional, path to the ICD file.
     :return:df: pd.DataFrame: Merged dataframe with parsed fields.
     """
+    logger.info(f"Using disorder file: {disorder_file}")
+    logger.info(f"Using ICD file: {icd_file}")
+
     disorders = pd.read_table(disorder_file)
     icds = pd.read_table(icd_file)
     df = disorders.merge(icds, on='individual_id', how='inner')
     set_cols = ['DX_CD', 'DX_NM', 'disease_curie', 'disease_title']
     for col in set_cols:
         df[col] = df[col].apply(ast.literal_eval)
+
+    if notes_file:
+        logger.info(f"Using notes file: {notes_file}")
+        notes = pd.read_table(notes_file)
+        df = df.merge(notes, on='individual_id', how='left')
 
     logger.info(f"Number of individuals with disorders and ICD: {len(df)}")
 
@@ -57,6 +66,7 @@ def get_dxfit_stacked_bar(
 
     confident_dx_match_types = [
         'Gene Dx Match',
+        'Gene Note Match',
         'Exact Dx Match',
         'Jaccard Similarity',
         'Similar Word Embedding',
@@ -75,6 +85,7 @@ def get_dxfit_stacked_bar(
 
     order = [
         'Gene Dx Match',
+        'Gene Note Match',
         'Exact Dx Match',
         'Jaccard Similarity',
         'Similar Word Embedding',
@@ -82,7 +93,7 @@ def get_dxfit_stacked_bar(
         'Near Dx Match (2 away)',
         'No DxFit',
     ]
-    order = [item for item in order if item not in remove_categories]
+    order = [item for item in order if item not in remove_categories and item in dx_match_df[match_col].unique()]
     order.reverse()
 
     dx_match_df[match_col] = pd.Categorical(dx_match_df[match_col], categories=order, ordered=True)
@@ -104,12 +115,18 @@ def get_dxfit_stacked_bar(
 
     alpha_dict = {
         'Gene Dx Match': 0.6,
+        'Gene Note Match': 0.68,
         'Exact Dx Match': 0.75,
         'Jaccard Similarity': 0.88,
         'Similar Word Embedding': 1,
         'Near Dx Match (1 away)': 0.75,
         'Near Dx Match (2 away)': 1,
     }
+    # Create a copy of the original dictionary's keys
+    keys_to_remove = [key for key in alpha_dict.keys() if key not in order]
+
+    for key in keys_to_remove:
+        del alpha_dict[key]
 
     alpha_for_legend = list(alpha_dict.values())
     alpha_for_legend.reverse()
@@ -137,7 +154,7 @@ def get_dxfit_stacked_bar(
             alpha=guide_legend(
                 title="",  # Custom legend title
                 override_aes={
-                    "fill": [colors[1]] * 2 + [colors[0]] * 4,
+                    "fill": [colors[1]] * (~dx_match_df.confidence_dx_match_type).sum() + [colors[0]] * dx_match_df.confidence_dx_match_type.sum(),
                     "alpha": alpha_for_legend,
                     "label": None,
                 }  # Custom legend colors
