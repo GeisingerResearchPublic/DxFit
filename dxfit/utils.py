@@ -48,7 +48,6 @@ def get_dxfit_stacked_bar(
 ):
     """
     Creates a stacked bar plot of DxFit prioritization for each cohort.
-    NOTE: CURRENTLY NOT IMPLEMENTED
 
     :param data: pd.DataFrame, Input data.
     :param match_col: str, Column to visualize.
