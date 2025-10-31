@@ -19,6 +19,7 @@ def main(main_args):
     output_file = main_args.output_file
     plot_output_file = main_args.plot_output_file
     nlp_model = main_args.nlp_model
+    similarity_score_threshold = main_args.similarity_score_threshold
 
     # combine disorders with ICD for an individual
     df = combine_disorder_icd(disorder_file, icd_file, notes_file)
@@ -71,7 +72,7 @@ def main(main_args):
     else:
         common_terms = []
 
-    df = get_dxfit(df, graph, mondo, similarity_score_lookup, jaccard_score_lookup, common_terms)
+    df = get_dxfit(df, graph, mondo, similarity_score_lookup, jaccard_score_lookup, common_terms, min_sim_score=similarity_score_threshold)
     logger.info(df.DxFit.value_counts())
 
     df.drop(['monarch_mondo', 'monarch_mondo_count', 'gene_disease_key', 'dx_match'], axis=1).to_csv(output_file, sep='\t', index=False)
@@ -120,6 +121,8 @@ if __name__ == "__main__":
     # other parameters
     parser.add_argument("-n", "--nlp_model", help="name of NLP model to use, must be loaded in environment first",
                         default=cfg['PARAMETERS']['NLP_MODEL'], type=str)
+    parser.add_argument("--similarity_score_threshold", help="Similarity score threshold to find significant matches. Default is 0.7.",
+                        default=cfg['PARAMETERS'].get('SIMILARITY_SCORE_THRESHOLD', 0.8), type=str)
 
     # Read arguments from command line
     args = parser.parse_args()

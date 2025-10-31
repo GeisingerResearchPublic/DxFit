@@ -150,7 +150,7 @@ def get_dx_match(row, suffix="", min_sim_score=0.8, common_terms=[]):
     return 'No DxFit'
 
 
-def get_dxfit(data, g, mondo, similarity_score_lookup, jaccard_score_lookup, common_terms=[]):
+def get_dxfit(data, g, mondo, similarity_score_lookup, jaccard_score_lookup, common_terms=[], **kwargs):
     """
     Computes DxFit prioritization for each row in the dataset.
 
@@ -201,7 +201,7 @@ def get_dxfit(data, g, mondo, similarity_score_lookup, jaccard_score_lookup, com
         data['note_gene_match'], data['note_gene_match_name'] = zip(*data.progress_apply(get_gene_name_match, dx_nm_col='note_text', axis=1))
     logger.info('Done getting gene name matches')
 
-    data['DxFit'] = data.progress_apply(get_dx_match, suffix='', common_terms=common_terms, axis=1)
+    data['DxFit'] = data.progress_apply(get_dx_match, kwargs, suffix='', common_terms=common_terms, axis=1)
     logger.info('Done getting DxFit prioritization')
 
     return data

@@ -93,6 +93,40 @@ class TestDxFit(unittest.TestCase):
             self.assertFalse(data['note_gene_match'].loc[idx], f"Expected False for index {idx}")
 
 
+    def test_similarity_score_threshold(self):
+        test_data = {
+            'dx_gene_match': None,
+            'dx_match': 'No Dx Match',
+            'disease_title': {'chronic fever', 'neurofibromatosis'},
+            'jaccard_score': 0.8,
+            'similarity_score': 0,
+            }
+
+        test_list = [
+            {
+                'similarity_score': 0.7,
+                'expected_match': 'Jaccard Similarity',
+                'test_name': 'Jaccard score is greater than threshold'
+            },
+            {
+                'similarity_score': 0.8,
+                'expected_match': 'Jaccard Similarity',
+                'test_name': 'Jaccard score is equal to threshold'
+            },
+            {
+                'similarity_score': 0.9,
+                'expected_match': 'No DxFit',
+                'test_name': 'No DxFit since threshold is higher than Jaccard score'
+            }
+        ]
+
+        for subtest in test_list:
+            with self.subTest(msg=subtest['test_name']):
+                row = pd.Series(test_data)
+                expected_match = subtest['expected_match']
+                result = get_dx_match(row, min_sim_score=subtest['similarity_score'], common_terms=[])
+                self.assertEqual(result, expected_match)
+
 
 if __name__ == '__main__':
     unittest.main()
