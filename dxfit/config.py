@@ -38,6 +38,7 @@ if not os.path.isfile(config_file):
     os.popen(f'cp {ROOT_DIR}/sample_config/config.ini {config_file}')
     os.popen(f'cp {ROOT_DIR}/tests/data/custom_stopwords.txt {data_dir}')
     os.popen(f'cp {ROOT_DIR}/tests/data/discard_terms.txt {data_dir}')
+    os.popen(f'cp {ROOT_DIR}/tests/data/common_terms.txt {data_dir}')
     os.popen(f'cp {ROOT_DIR}/tests/data/2025-02-20_mondo_icd_mappings_from_api_expanded.txt {data_dir}')
     sys.exit(f'Re-run and make sure to update defaults in {config_file}')
 
