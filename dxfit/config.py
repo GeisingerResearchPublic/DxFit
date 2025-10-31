@@ -3,8 +3,14 @@ import logging
 import os, sys
 import obonet
 import requests
+import subprocess
+
+# Add the directory for prune_mondo.py to sys.path
+ROOT_DIR = os.path.dirname(os.path.abspath(__file__))  # Directory of the current script
+sys.path.append(ROOT_DIR)  # Add the current directory to sys.path
 
 from . import __project__, __version__
+from prune_mondo import prune_mondo
 
 # create logger
 logger = logging.getLogger(__project__)
@@ -33,12 +39,21 @@ if not os.path.exists(config_directory):
 # create config file if it doesn't exist
 config_file = os.path.join(config_directory, f'config.ini')
 if not os.path.isfile(config_file):
+    logger.info("Creating config file and copying default files to data directory.")
     # logger.error(f'Writing configuration file to: {config_file}.')
     ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
     os.popen(f'cp {ROOT_DIR}/sample_config/config.ini {config_file}')
     os.popen(f'cp {ROOT_DIR}/tests/data/custom_stopwords.txt {data_dir}')
     os.popen(f'cp {ROOT_DIR}/tests/data/discard_terms.txt {data_dir}')
     os.popen(f'cp {ROOT_DIR}/tests/data/2025-02-20_mondo_icd_mappings_from_api_expanded.txt {data_dir}')
+    # Call prune_mondo.py script
+    prune_script_path = os.path.join(ROOT_DIR, "prune_mondo.py")
+    logger.info("Pruning Mondo graph and writing to data directory. This may take a few minutes.")
+    try:
+        prune_mondo()
+    except subprocess.CalledProcessError as e:
+        sys.exit(f"Error while running {prune_script_path}: {e.stderr}")
+
     sys.exit(f'Re-run and make sure to update defaults in {config_file}')
 
 # if mondo.obo does not exist in data directory, then load it

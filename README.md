@@ -32,7 +32,7 @@ From the project root directory `DxFit`, run:
 ```
 python -m unittest ./dxfit/tests/test_dxfit.py
 ```
-**Warning:**  The first time DxFit is run, if there is no directory `~/.DxFit/` with `config.ini`, an error will occur. The directory will be created and default input files will be copied there. 
+**Warning:**  The first time DxFit is run, if there is no directory `~/.DxFit/` with `config.ini`, an error will occur. The directory will be created, default input files will be copied there, and a pruned mondo file will be created. 
 
 Once default files are copied to `~/.DxFit/data` and the user has downloaded the pruned mondo file and saved it there, then the following can be run:
 End-to-end test with output
@@ -60,19 +60,19 @@ python -m dxfit \
 --nlp_model en_core_web_sm
 ```
 ## Arguments
-| Argument                  | Description                                                                                                                                                                        |
-|---------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `--pruned_mondo_file`     | Pickled NetworkX graph of pruned Mondo ontology.                                                                                                                                   |
+| Argument                  | Description                                                                                                                                                                         |
+|---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `--pruned_mondo_file`     | Pickled NetworkX graph of pruned Mondo ontology.                                                                                  |
 | `--disorder_file`         | TSV file with individual disorder data. Assumes columns `individual_id`, `disease_curie` (set of Mondo IDs), `disease_title` (set of disorder names), and `gene_symbol` are present |
-| `--icd_file`              | TSV file with individual ICD data. Assumes columns `individual_id`, `DX_CD`, and `DX_NM` are present.                                                                              |
-| `--notes_file`            | TSV file with individual notes data. Assumes columns `individual_id` and `note_text` are present                                                                                   |
-| `--icd_mondo_map_file`    | TSV file mapping ICD codes to Mondo IDs.                                                                                                                                           |
-| `--custom_stopwords_file` | Text file with additional stopwords.                                                                                                                                               |
-| `--discard_terms_file`    | Text file with terms to exclude from NLP processing.                                                                                                                               |
-| `--common_terms_file`     | Text file with terms to exclude from linguistic matching.                                                                                                                          |
-| `--output_file`           | Output file name.                                                                                                                                                                  |
-| `--plot_output_file`      | Plot output file name.                                                                                                                                                             |
-| `--nlp_model`             | SpaCy model name (e.g., `en_core_web_sm`).                                                                                                                                         |
+| `--icd_file`              | TSV file with individual ICD data. Assumes columns `individual_id`, `DX_CD`, and `DX_NM` are present.                                                                               |
+| `--notes_file`            | TSV file with individual notes data. Assumes columns `individual_id` and `note_text` are present                                                                                    |
+| `--icd_mondo_map_file`    | TSV file mapping ICD codes to Mondo IDs.                                                                                                                                            |
+| `--custom_stopwords_file` | Text file with additional stopwords.                                                                                                                                                |
+| `--discard_terms_file`    | Text file with terms to exclude from NLP processing.                                                                                                                                |
+| `--common_terms_file`     | Text file with terms to exclude from linguistic matching.                                                                                                                           |
+| `--output_file`           | Output file name.                                                                                                                                                                   |
+| `--plot_output_file`      | Plot output file name.                                                                                                                                                              |
+| `--nlp_model`             | SpaCy model name (e.g., `en_core_web_sm`).                                                                                                                                          |
 
 
 ## Outputs
