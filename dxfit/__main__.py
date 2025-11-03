@@ -136,9 +136,9 @@ if __name__ == "__main__":
     # other parameters
     parser.add_argument("-n", "--nlp_model", help="name of NLP model to use, must be loaded in environment first",
                         default=cfg['PARAMETERS']['NLP_MODEL'], type=str)
-    parser.add_argument("--semantic_score_threshold", help="Similarity score threshold to find significant matches. Default is 0.7.",
+    parser.add_argument("--semantic_score_threshold", help="Similarity score threshold to find significant matches. Default is 0.8.",
                         default=cfg['PARAMETERS'].get('SEMANTIC_SCORE_THRESHOLD', 0.8), type=str)
-    parser.add_argument("--jaccard_score_threshold", help="Similarity score threshold to find significant matches. Default is 0.7.",
+    parser.add_argument("--jaccard_score_threshold", help="Similarity score threshold to find significant matches. Default is 0.8.",
                         default=cfg['PARAMETERS'].get('JACCARD_SCORE_THRESHOLD', 0.8), type=str)
 
     # Read arguments from command line
