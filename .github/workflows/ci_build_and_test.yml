@@ -26,7 +26,13 @@ jobs:
           environment-file: dxfit_env.yml  # Points to the environment file in your repo
           activate-environment: dxfit_env  # Automatically activates the environment
 
-      # Step 3: Verify conda environment creation
+      # Step 3a: Set up DxFit configuration
+      - name: Set up DxFit configuration
+        run: |
+          mkdir -p ~/.DxFit
+          cp dxfit/sample_confix/config.ini ~/.DxFit/config.ini  # Ensure the config is in place
+
+      # Step 3b: Verify conda environment creation
       - name: Verify Conda Environment
         run: conda info --envs
 
