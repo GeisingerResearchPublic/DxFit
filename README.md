@@ -58,23 +58,25 @@ python -m dxfit \
 --output_file path/to/DxFit_output.txt \
 --plot_output_file path/to/DxFit_output.txt \
 --nlp_model en_core_web_sm \
---similarity_score_threshold 0.8
+--semantic_score_threshold 0.8 \
+--jaccard_score_threshold 0.8
 ```
 ## Arguments
-| Argument                       | Description                                                                                                                                                                         |
-|--------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `--pruned_mondo_file`          | Pickled NetworkX graph of pruned Mondo ontology.                                                                                                                                    |
-| `--disorder_file`              | TSV file with individual disorder data. Assumes columns `individual_id`, `disease_curie` (set of Mondo IDs), `disease_title` (set of disorder names), and `gene_symbol` are present |
-| `--icd_file`                   | TSV file with individual ICD data. Assumes columns `individual_id`, `DX_CD`, and `DX_NM` are present.                                                                               |
-| `--notes_file`                 | TSV file with individual notes data. Assumes columns `individual_id` and `note_text` are present                                                                                    |
-| `--icd_mondo_map_file`         | TSV file mapping ICD codes to Mondo IDs.                                                                                                                                            |
-| `--custom_stopwords_file`      | Text file with additional stopwords.                                                                                                                                                |
-| `--discard_terms_file`         | Text file with terms to exclude from NLP processing.                                                                                                                                |
-| `--common_terms_file`          | Text file with terms to exclude from linguistic matching.                                                                                                                           |
-| `--output_file`                | Output file name.                                                                                                                                                                   |
-| `--plot_output_file`           | Plot output file name.                                                                                                                                                              |
-| `--nlp_model`                  | SpaCy model name (e.g., `en_core_web_sm`).                                                                                                                                          |
-| `--similarity_score_threshold` | Minimum score for a significant semantic or Jaccard similarity match. Defaults to 0.8.                                                                                              |
+| Argument                     | Description                                                                                                                                                                        |
+|------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `--pruned_mondo_file`        | Pickled NetworkX graph of pruned Mondo ontology.                                                                                                                                   |
+| `--disorder_file`            | TSV file with individual disorder data. Assumes columns `individual_id`, `disease_curie` (set of Mondo IDs), `disease_title` (set of disorder names), and `gene_symbol` are present |
+| `--icd_file`                 | TSV file with individual ICD data. Assumes columns `individual_id`, `DX_CD`, and `DX_NM` are present.                                                                              |
+| `--notes_file`               | TSV file with individual notes data. Assumes columns `individual_id` and `note_text` are present                                                                                   |
+| `--icd_mondo_map_file`       | TSV file mapping ICD codes to Mondo IDs.                                                                                                                                           |
+| `--custom_stopwords_file`    | Text file with additional stopwords.                                                                                                                                               |
+| `--discard_terms_file`       | Text file with terms to exclude from NLP processing.                                                                                                                               |
+| `--common_terms_file`        | Text file with terms to exclude from linguistic matching.                                                                                                                          |
+| `--output_file`              | Output file name.                                                                                                                                                                  |
+| `--plot_output_file`         | Plot output file name.                                                                                                                                                             |
+| `--nlp_model`                | SpaCy model name (e.g., `en_core_web_sm`).                                                                                                                                         |
+| `--semantic_score_threshold` | Minimum score for a significant semantic similarity match. Defaults to 0.8.                                                                                                        |
+| `--jaccard_score_threshold`  | Minimum score for a significant Jaccard similarity match. Defaults to 0.8.                                                                                                         |
 
 
 ## Outputs

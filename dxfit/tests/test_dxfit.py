@@ -99,8 +99,8 @@ class TestDxFit(unittest.TestCase):
             'dx_match': 'No Dx Match',
             'disease_title': {'chronic fever', 'neurofibromatosis'},
             'jaccard_score': 0.8,
-            'similarity_score': 0,
-            }
+            'similarity_score': 0.9,
+        }
 
         test_list = [
             {
@@ -115,8 +115,13 @@ class TestDxFit(unittest.TestCase):
             },
             {
                 'similarity_score': 0.9,
+                'expected_match': 'Similar Word Embedding',
+                'test_name': 'Jaccard score does not meet threshold, but word embedding score does'
+            },
+            {
+                'similarity_score': 0.91,
                 'expected_match': 'No DxFit',
-                'test_name': 'No DxFit since threshold is higher than Jaccard score'
+                'test_name': 'No DxFit since threshold is higher than either Jaccard or word embedding score'
             }
         ]
 
@@ -124,7 +129,12 @@ class TestDxFit(unittest.TestCase):
             with self.subTest(msg=subtest['test_name']):
                 row = pd.Series(test_data)
                 expected_match = subtest['expected_match']
-                result = get_dx_match(row, min_sim_score=subtest['similarity_score'], common_terms=[])
+                result = get_dx_match(
+                    row,
+                    min_semantic_sim_score=subtest['similarity_score'],
+                    min_jaccard_sim_score=subtest['similarity_score'],
+                    common_terms=[],
+                )
                 self.assertEqual(result, expected_match)
 
 
