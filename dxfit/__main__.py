@@ -26,8 +26,13 @@ def main(main_args):
     df = combine_disorder_icd(disorder_file, icd_file, notes_file)
 
     # read in icd_mondo_map and make lookup dictionary
-    mondo_icd_df = pd.read_table(icd_mondo_map_file)
-    mondo_grouped = mondo_icd_df.groupby('mondo_id').expanded_icd.apply(lambda x: '|'.join(list(set(x)))).reset_index()
+    if icd_mondo_map_file is not None and 'disease_curie' in df.columns:
+        mondo_icd_df = pd.read_table(icd_mondo_map_file)
+        mondo_grouped = mondo_icd_df.groupby('mondo_id').expanded_icd.apply(lambda x: '|'.join(list(set(x)))).reset_index()
+    else:
+        # if the user omits the Mondo-to-ICD map file or the "disease_curie" column in the disorder_file, then Mondo mapping will be skipped
+        mondo_grouped = pd.DataFrame(columns=["mondo_id", "expanded_icd"])
+
 
     # Load the undirected pruned Mondo graph object
     with open(os.path.expanduser(pruned_mondo_file), "rb") as f:  ## PRUNED VERSION
@@ -116,7 +121,7 @@ if __name__ == "__main__":
     parser.add_argument("-f", "--notes_file", help="Full path to .tsv input file name for clinical notes",
                         default=cfg['FILES'].get('INDV_NOTES_FILE', None), type=str)
     parser.add_argument("-m", "--icd_mondo_map_file", help="Full path to .txt input file name ICD to Mondo map",
-                        default=cfg['FILES']['ICD_MONDO_MAP_FILE'], type=str)
+                        default=cfg['FILES'].get('ICD_MONDO_MAP_FILE', None), type=str)
     parser.add_argument("-s", "--custom_stopwords_file", help="Full path to .txt input file name for list of custom stopwords to remove from ICD descriptions",
                         default=cfg['FILES']['CUSTOM_STOPWORDS_FILE'], type=str)
     parser.add_argument("-t", "--discard_terms_file", help="Full path to .txt input file name for list of discard terms to remove ICD descriptions",

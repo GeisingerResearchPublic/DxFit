@@ -1,7 +1,7 @@
 import os, sys, unittest
 import pandas as pd
 
-from dxfit.utils import generate_ngrams, combine_disorder_icd, get_dx_match, get_gene_name_match
+from dxfit.utils import generate_ngrams, combine_disorder_icd, get_dx_match, get_gene_name_match, get_mondo_match_to_icd
 
 
 class TestDxFit(unittest.TestCase):
@@ -136,6 +136,12 @@ class TestDxFit(unittest.TestCase):
                     common_terms=[],
                 )
                 self.assertEqual(result, expected_match)
+
+
+    def test_no_mondo_matching(self):
+        df = combine_disorder_icd(TestDxFit.test_disorder_file, TestDxFit.test_icd_file)
+        df = get_mondo_match_to_icd(df, mondo_grouped=pd.DataFrame(columns=["mondo_id", "expanded_icd"]))
+        self.assertTrue(df.monarch_mondo_count.sum() == 0)
 
 
 if __name__ == '__main__':
