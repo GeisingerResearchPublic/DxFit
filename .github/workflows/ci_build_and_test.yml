@@ -49,6 +49,13 @@ jobs:
     - name: Verify environment
       run: conda info --envs
 
+    - name: Install mamba and update environment
+      run: |
+        conda install mamba -n base -c conda-forge
+        mamba env update -f environment.yml
+
     - name: Run tests with pytest
-      run: pytest tests/test_dxfit.py
+      run: |
+        conda activate dxfit_env
+        pytest tests/test_dxfit.py
 
