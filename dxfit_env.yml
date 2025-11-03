@@ -5,8 +5,8 @@ channels:
   - defaults
 dependencies:
   - annotated-types=0.7.0=pyhd8ed1ab_1
-  - brotli=1.1.0=h5505292_3
-  - brotli-bin=1.1.0=hb9d3cd8_3
+  - brotli
+  - brotli-bin
   - brotli-python
   - bzip2=1.0.8=hd037594_8
   - ca-certificates=2025.10.5=hbd8a1cb_0
