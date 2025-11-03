@@ -52,7 +52,7 @@ jobs:
     - name: Install mamba and update environment
       run: |
         conda install mamba -n base -c conda-forge
-        mamba env update -f environment.yml
+        mamba env update -f dxfit_env.yml
 
     - name: Run tests with pytest
       run: |
