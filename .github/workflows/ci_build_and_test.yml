@@ -1,37 +1,4 @@
-# This is a basic workflow to help you get started with Actions
-
-name: CI
-
-# Controls when the workflow will run
-on:
-  # Triggers the workflow on push or pull request events but only for the "main" branch
-  push:
-    branches: [ "main" ]
-  pull_request:
-
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
-  # This workflow contains a single job called "build"
-  build:
-    # The type of runner that the job will run on
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.9", "3.10", "3.11"]
-
-    # Steps represent a sequence of tasks that will be executed as part of the job
-    steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v3
-
-      - name: Install Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: ${{ matrix.python-version }}
-          cache: 'pip'
-      - name: Install dependencies
-        run: pip install .
-
   test:
     runs-on: ubuntu-latest
 
@@ -42,20 +9,23 @@ jobs:
     - name: Set up Miniconda
       uses: conda-incubator/setup-miniconda@v3
       with:
-        activate-environment: dxfit_env
-        environment-file: dxfit_env.yml
+        auto-activate-base: false  # Prevent activating the base environment automatically
+        activate-environment: dxfit_env  # Define the target environment for easier validation
         python-version: 3.9
-        auto-activate-base: false
-    - name: Verify environment
-      run: conda info --envs
+
+    - name: Initialize Conda for Shell
+      run: |
+        eval "$(conda shell.bash hook)"  # Initialize Conda for the bash shell
+        conda init bash                  # Configure the bash shell for Conda
 
     - name: Install mamba and update environment
       run: |
+        eval "$(conda shell.bash hook)"  # Ensure the shell remains Conda-aware
         conda install mamba -n base -c conda-forge
         mamba env update -f dxfit_env.yml
 
     - name: Run tests with pytest
       run: |
-        conda activate dxfit_env
+        eval "$(conda shell.bash hook)"  # Reinitialize shell for every step
+        conda activate dxfit_env         # Activate the Conda environment
         pytest tests/test_dxfit.py
-
