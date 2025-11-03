@@ -4,7 +4,7 @@ channels:
   - bioconda
   - defaults
 dependencies:
-  - python==3.9.20=h9e33284_1_cpython
+  - python==3.9
   - spacy==3.7.5
   - networkx==3.2.1
   - numpy==1.26.4
