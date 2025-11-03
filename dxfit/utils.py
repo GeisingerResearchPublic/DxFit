@@ -48,10 +48,9 @@ def get_dxfit_stacked_bar(
 ):
     """
     Creates a stacked bar plot of DxFit prioritization for each cohort.
-    NOTE: CURRENTLY NOT IMPLEMENTED
 
     :param data: pd.DataFrame, Input data.
-    :param col: str, Column to visualize.
+    :param match_col: str, Column to visualize.
     :param remove_categories: list, Categories to exclude from the plot.
     :param title: str, Plot title.
     :param file_name: str, Output file name.
@@ -79,7 +78,7 @@ def get_dxfit_stacked_bar(
     dx_match_df = pd.DataFrame(data.groupby([cohort_col])[match_col].value_counts(normalize=True)).rename(
         columns={match_col: 'fraction'}).reset_index()
     dx_match_df['cohort_cat'] = dx_match_df[cohort_col]
-    dx_match_df['cohort_cat'] = pd.Categorical(dx_match_df.cohort_cat)
+    dx_match_df['cohort_cat'] = pd.Categorical(dx_match_df.cohort_cat, ordered=True)
     dx_match_df = dx_match_df.loc[~dx_match_df[match_col].isin(remove_categories)].copy()
     dx_match_df['confidence_dx_match_type'] = dx_match_df[match_col].isin(confident_dx_match_types)
 
@@ -93,20 +92,26 @@ def get_dxfit_stacked_bar(
         'Near Dx Match (2 away)',
         'No DxFit',
     ]
-    order = [item for item in order if item not in remove_categories and item in dx_match_df[match_col].unique()]
+    order = [item for item in order if item in dx_match_df[match_col].unique()]
     order.reverse()
 
     dx_match_df[match_col] = pd.Categorical(dx_match_df[match_col], categories=order, ordered=True)
-    df_total = dx_match_df[(~dx_match_df[match_col].isin(remove_categories)) & (~dx_match_df[match_col].isna()) & (
-        dx_match_df.confidence_dx_match_type)].groupby(
-        'cohort_cat', observed=True).proportion.sum().reset_index()  ## counts without low confidence match types
-    df_total2 = dx_match_df[(~dx_match_df[match_col].isin(remove_categories)) & (~dx_match_df[match_col].isna())].groupby(
-        'cohort_cat', observed=True).proportion.sum().reset_index()  ## counts with low confidence match types
+    df_total = dx_match_df[
+        (~dx_match_df[match_col].isin(remove_categories))
+        & (~dx_match_df[match_col].isna())
+        & (dx_match_df.confidence_dx_match_type)
+    ].groupby('cohort_cat', observed=True).proportion.sum().reset_index()  ## counts without low confidence match types
+
+    df_total2 = dx_match_df[
+        (~dx_match_df[match_col].isin(remove_categories))
+        & (~dx_match_df[match_col].isna())
+    ].groupby('cohort_cat', observed=True).proportion.sum().reset_index()  ## counts with low confidence match types
+
     df_total = pd.concat([df_total, df_total2])
     multiplier = dx_match_df.cohort_cat.nunique()
     df_total['confidence_dx_match_type'] = [True] * multiplier + [False] * multiplier
     df_total['pretty_label'] = df_total.proportion.apply(lambda s: f'{round(100 * s, 1)}%')
-    df_total[match_col] = 'Near Dx Match (2 away)'
+    df_total[match_col] = order[0]
 
     color_dict = {
         True: colors[0],
@@ -123,10 +128,7 @@ def get_dxfit_stacked_bar(
         'Near Dx Match (2 away)': 1,
     }
     # Create a copy of the original dictionary's keys
-    keys_to_remove = [key for key in alpha_dict.keys() if key not in order]
-
-    for key in keys_to_remove:
-        del alpha_dict[key]
+    alpha_dict = {key: value for key, value in alpha_dict.items() if key in order}
 
     alpha_for_legend = list(alpha_dict.values())
     alpha_for_legend.reverse()
