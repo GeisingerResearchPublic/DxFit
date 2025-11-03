@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+
+[project]
+name = 'dxfit'
+version = '0.1.0'
+dependencies = [
+        'pandas >= 2.2',
+        'numpy',
+    ]
+requires-python = '>= 3.9'
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+include = ["dxfit*"]
+exclude = ["tests*"]
