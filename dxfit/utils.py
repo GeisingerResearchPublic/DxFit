@@ -31,7 +31,9 @@ def combine_disorder_icd(disorder_file, icd_file, notes_file=None):
     if notes_file:
         logger.info(f"Using notes file: {notes_file}")
         notes = pd.read_table(notes_file)
-        df = df.merge(notes, on='individual_id', how='left')
+        # combine note_text across individual ID
+        grouped_notes = notes.groupby('individual_id')['note_text'].apply(set).reset_index()
+        df = df.merge(grouped_notes, on='individual_id', how='left')
 
     logger.info(f"Number of individuals with disorders and ICD: {len(df)}")
 
