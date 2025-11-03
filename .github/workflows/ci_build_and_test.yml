@@ -31,6 +31,24 @@ jobs:
           cache: 'pip'
       - name: Install dependencies
         run: pip install .
-      - name: Test with pytest
-        working-directory: .
-        run: pytest tests/test_dxfit.py
+
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Miniconda
+      uses: conda-incubator/setup-miniconda@v3
+      with:
+        activate-environment: dxfit_env
+        environment-file: dxfit_env.yml
+        python-version: 3.9
+        auto-activate-base: false
+    - name: Verify environment
+      run: conda info --envs
+
+    - name: Run tests with pytest
+      run: pytest tests/test_dxfit.py
+
