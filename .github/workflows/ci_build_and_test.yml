@@ -30,6 +30,7 @@ jobs:
       - name: Set up DxFit configuration
         run: |
           mkdir -p ~/.DxFit
+          mkdir -p ~/.DxFit/data
           cp dxfit/sample_config/config.ini ~/.DxFit/config.ini  # Ensure the config is in place
 
       # Step 3b: Verify conda environment creation
