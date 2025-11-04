@@ -197,7 +197,6 @@ def get_dxfit(data, g, mondo, similarity_score_lookup, jaccard_score_lookup, com
     data['dx_gene_match'], data['dx_gene_match_name'] = zip(*data.progress_apply(get_gene_name_match, axis=1))
     # if notes exist, check for gene name matches
     if 'note_text' in data.columns:
-        data['note_text'] = data.note_text.apply(lambda s: {s})
         data['note_gene_match'], data['note_gene_match_name'] = zip(*data.progress_apply(get_gene_name_match, dx_nm_col='note_text', axis=1))
     logger.info('Done getting gene name matches')
 
