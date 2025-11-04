@@ -32,7 +32,7 @@ From the project root directory `DxFit`, run:
 ```
 python -m unittest ./dxfit/tests/test_dxfit.py
 ```
-**Warning:**  The first time DxFit is run, if there is no directory `~/.DxFit/` with `config.ini`, an error will occur. The directory will be created and default input files will be copied there. 
+**Warning:**  The first time DxFit is run, if there is no directory `~/.DxFit/` with `config.ini`, an error will occur. The directory will be created, default input files will be copied there, and a pruned mondo file will be created. 
 
 Once default files are copied to `~/.DxFit/data` and the user has downloaded the pruned mondo file and saved it there, then the following can be run:
 End-to-end test with output
