@@ -76,7 +76,6 @@ class TestDxFit(unittest.TestCase):
     def test_note_text_gene_match(self):
         positive_indices = [28, 92, 98, 95, 84]
         data = combine_disorder_icd(TestDxFit.test_disorder_file, TestDxFit.test_icd_file, TestDxFit.test_notes_file)
-        data['note_text'] = data.note_text.apply(lambda s: {s})
         data['note_gene_match'], data['note_gene_match_name'] = zip(
             *data.progress_apply(get_gene_name_match,
             dx_nm_col='note_text', axis=1)

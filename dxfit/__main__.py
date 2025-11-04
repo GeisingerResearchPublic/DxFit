@@ -33,7 +33,6 @@ def main(main_args):
         # if the user omits the Mondo-to-ICD map file or the "disease_curie" column in the disorder_file, then Mondo mapping will be skipped
         mondo_grouped = pd.DataFrame(columns=["mondo_id", "expanded_icd"])
 
-
     # Load the undirected pruned Mondo graph object
     with open(os.path.expanduser(pruned_mondo_file), "rb") as f:  ## PRUNED VERSION
         graph = pickle.load(f)
@@ -127,7 +126,7 @@ if __name__ == "__main__":
     parser.add_argument("-t", "--discard_terms_file", help="Full path to .txt input file name for list of discard terms to remove ICD descriptions",
                         default=cfg['FILES']['DISCARD_TERMS_FILE'], type=str)
     parser.add_argument("-c", "--common_terms_file", help="Full path to .txt input file name for list of common terms to ignore during linguistic matching",
-                        default=cfg['FILES']['COMMON_TERMS_FILE'], type=str)
+                        default=cfg['FILES'].get('COMMON_TERMS_FILE', None), type=str)
     parser.add_argument("-o", "--output_file", help="Full path to .txt output file name",
                         default=cfg['FILES']['OUTPUT_FILE'], type=str)
     parser.add_argument("--plot_output_file", help="Full path to .txt output file name",
@@ -146,5 +145,7 @@ if __name__ == "__main__":
 
     if args.notes_file == "None":
         args.notes_file = None
+    if args.common_terms_file == "None":
+        args.common_terms_file = None
 
     main(args)
