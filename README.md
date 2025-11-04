@@ -30,7 +30,7 @@ pip install ./dxfit/
 ## Test Install
 From the project root directory `DxFit`, run:
 ```
-python -m unittest ./dxfit/tests/test_dxfit.py
+python -m unittest dxfit.tests.test_dxfit
 ```
 **Warning:**  The first time DxFit is run, if there is no directory `~/.DxFit/` with `config.ini`, an error will occur. The directory will be created and default input files will be copied there. 
 
