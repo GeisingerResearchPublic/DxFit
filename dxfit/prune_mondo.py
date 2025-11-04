@@ -9,7 +9,7 @@ def prune_mondo(mondo):
     # root term in MONDO for human disease
     root_term = 'MONDO:0700096'
 
-    # vague diseases to exclude (>2 nodes away from root term of human_disease)
+    # vague diseases to exclude
     vague_diseases = [
         'MONDO:0000426',  # autosomal dominant disease
         'MONDO:0006025',  # autosomal recessive disease
@@ -65,11 +65,11 @@ def prune_mondo(mondo):
         # Remove the edges
         graph.remove_edges_from(edges_to_remove)
 
-    # Example usage
-    # Assuming 'mondo' is your graph and 'root_term' is the specific node
+
     # remove vague terms from human disease graph
     graph = mondo.copy()
     graph.remove_nodes_from(vague_diseases)
+    # remove edges within 2 degrees of root term (keep the nodes)
     remove_edges_within_2_degrees(graph, root_term)
 
     # convert to undirected
