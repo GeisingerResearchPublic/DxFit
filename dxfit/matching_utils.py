@@ -122,13 +122,14 @@ def get_gene_name_match(row, dx_nm_col='DX_NM'):
     return False, None
 
 
-def get_dx_match(row, suffix="", min_sim_score=0.8, common_terms=[]):
+def get_dx_match(row, suffix="", min_jaccard_sim_score=0.8, min_semantic_sim_score=0.8, common_terms=[]):
     """
     Determines the best diagnosis match type for a row.
 
     :param row: pd.Series, Input row.
     :param suffix: str, Optional suffix for column names.
-    :param min_sim_score: float, Minimum similarity threshold.
+    :param min_jaccard_sim_score: float, Minimum similarity threshold for Jaccard matches.
+    :param min_semantic_sim_score: float, Minimum similarity threshold for semantic similarity matches, i.e., word embeddings
     :param common_terms: list, Optional list of common phenotypes to exclude from linguistic matching.
     :return: str, Match category.
     """
@@ -140,9 +141,9 @@ def get_dx_match(row, suffix="", min_sim_score=0.8, common_terms=[]):
     if row[f'dx_match{suffix}'] in ['Exact Dx Match']:
         return row[f'dx_match{suffix}']
     if not len(common_terms) > 0 or not any(any(term in title.lower() for term in common_terms) for title in row[f'disease_title{suffix}']):  ## if not worrying about common phenotypes or disease does not have common phenotypes
-        if row[f'jaccard_score{suffix}'] >= min_sim_score:
+        if row[f'jaccard_score{suffix}'] >= min_jaccard_sim_score:
             return 'Jaccard Similarity'
-        if row[f'similarity_score{suffix}'] > min_sim_score:
+        if row[f'similarity_score{suffix}'] >= min_semantic_sim_score:
             return 'Similar Word Embedding'
     if row[f'dx_match{suffix}'] not in ['No Dx Match']:
         return row[f'dx_match{suffix}']
@@ -150,7 +151,7 @@ def get_dx_match(row, suffix="", min_sim_score=0.8, common_terms=[]):
     return 'No DxFit'
 
 
-def get_dxfit(data, g, mondo, similarity_score_lookup, jaccard_score_lookup, common_terms=[]):
+def get_dxfit(data, g, mondo, similarity_score_lookup, jaccard_score_lookup, common_terms=[], **kwargs):
     """
     Computes DxFit prioritization for each row in the dataset.
 
@@ -197,11 +198,10 @@ def get_dxfit(data, g, mondo, similarity_score_lookup, jaccard_score_lookup, com
     data['dx_gene_match'], data['dx_gene_match_name'] = zip(*data.progress_apply(get_gene_name_match, axis=1))
     # if notes exist, check for gene name matches
     if 'note_text' in data.columns:
-        data['note_text'] = data.note_text.apply(lambda s: {s})
         data['note_gene_match'], data['note_gene_match_name'] = zip(*data.progress_apply(get_gene_name_match, dx_nm_col='note_text', axis=1))
     logger.info('Done getting gene name matches')
 
-    data['DxFit'] = data.progress_apply(get_dx_match, suffix='', common_terms=common_terms, axis=1)
+    data['DxFit'] = data.progress_apply(get_dx_match, kwargs, suffix='', common_terms=common_terms, axis=1)
     logger.info('Done getting DxFit prioritization')
 
     return data

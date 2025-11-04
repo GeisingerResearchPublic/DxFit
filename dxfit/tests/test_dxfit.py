@@ -76,7 +76,6 @@ class TestDxFit(unittest.TestCase):
     def test_note_text_gene_match(self):
         positive_indices = [28, 92, 98, 95, 84]
         data = combine_disorder_icd(TestDxFit.test_disorder_file, TestDxFit.test_icd_file, TestDxFit.test_notes_file)
-        data['note_text'] = data.note_text.apply(lambda s: {s})
         data['note_gene_match'], data['note_gene_match_name'] = zip(
             *data.progress_apply(get_gene_name_match,
             dx_nm_col='note_text', axis=1)
@@ -91,6 +90,51 @@ class TestDxFit(unittest.TestCase):
         negative_indices = all_indices - set(positive_indices)
         for idx in negative_indices:
             self.assertFalse(data['note_gene_match'].loc[idx], f"Expected False for index {idx}")
+
+
+    def test_similarity_score_threshold(self):
+        test_data = {
+            'dx_gene_match': None,
+            'dx_match': 'No Dx Match',
+            'disease_title': {'chronic fever', 'neurofibromatosis'},
+            'jaccard_score': 0.8,
+            'similarity_score': 0.9,
+        }
+
+        test_list = [
+            {
+                'similarity_score': 0.7,
+                'expected_match': 'Jaccard Similarity',
+                'test_name': 'Jaccard score is greater than threshold'
+            },
+            {
+                'similarity_score': 0.8,
+                'expected_match': 'Jaccard Similarity',
+                'test_name': 'Jaccard score is equal to threshold'
+            },
+            {
+                'similarity_score': 0.9,
+                'expected_match': 'Similar Word Embedding',
+                'test_name': 'Jaccard score does not meet threshold, but word embedding score does'
+            },
+            {
+                'similarity_score': 0.91,
+                'expected_match': 'No DxFit',
+                'test_name': 'No DxFit since threshold is higher than either Jaccard or word embedding score'
+            }
+        ]
+
+        for subtest in test_list:
+            with self.subTest(msg=subtest['test_name']):
+                row = pd.Series(test_data)
+                expected_match = subtest['expected_match']
+                result = get_dx_match(
+                    row,
+                    min_semantic_sim_score=subtest['similarity_score'],
+                    min_jaccard_sim_score=subtest['similarity_score'],
+                    common_terms=[],
+                )
+                self.assertEqual(result, expected_match)
 
 
     def test_no_mondo_matching(self):

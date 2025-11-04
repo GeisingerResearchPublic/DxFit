@@ -19,6 +19,8 @@ def main(main_args):
     output_file = main_args.output_file
     plot_output_file = main_args.plot_output_file
     nlp_model = main_args.nlp_model
+    semantic_score_threshold = main_args.semantic_score_threshold
+    jaccard_score_threshold = main_args.jaccard_score_threshold
 
     # combine disorders with ICD for an individual
     df = combine_disorder_icd(disorder_file, icd_file, notes_file)
@@ -30,7 +32,6 @@ def main(main_args):
     else:
         # if the user omits the Mondo-to-ICD map file or the "disease_curie" column in the disorder_file, then Mondo mapping will be skipped
         mondo_grouped = pd.DataFrame(columns=["mondo_id", "expanded_icd"])
-
 
     # Load the undirected pruned Mondo graph object
     with open(os.path.expanduser(pruned_mondo_file), "rb") as f:  ## PRUNED VERSION
@@ -76,7 +77,16 @@ def main(main_args):
     else:
         common_terms = []
 
-    df = get_dxfit(df, graph, mondo, similarity_score_lookup, jaccard_score_lookup, common_terms)
+    df = get_dxfit(
+        df,
+        graph,
+        mondo,
+        similarity_score_lookup,
+        jaccard_score_lookup,
+        common_terms,
+        min_semantic_sim_score=semantic_score_threshold,
+        min_jaccard_sim_score=jaccard_score_threshold,
+    )
     logger.info(df.DxFit.value_counts())
 
     df.drop(['monarch_mondo', 'monarch_mondo_count', 'gene_disease_key', 'dx_match'], axis=1).to_csv(output_file, sep='\t', index=False)
@@ -116,7 +126,7 @@ if __name__ == "__main__":
     parser.add_argument("-t", "--discard_terms_file", help="Full path to .txt input file name for list of discard terms to remove ICD descriptions",
                         default=cfg['FILES']['DISCARD_TERMS_FILE'], type=str)
     parser.add_argument("-c", "--common_terms_file", help="Full path to .txt input file name for list of common terms to ignore during linguistic matching",
-                        default=cfg['FILES']['COMMON_TERMS_FILE'], type=str)
+                        default=cfg['FILES'].get('COMMON_TERMS_FILE', None), type=str)
     parser.add_argument("-o", "--output_file", help="Full path to .txt output file name",
                         default=cfg['FILES']['OUTPUT_FILE'], type=str)
     parser.add_argument("--plot_output_file", help="Full path to .txt output file name",
@@ -125,11 +135,17 @@ if __name__ == "__main__":
     # other parameters
     parser.add_argument("-n", "--nlp_model", help="name of NLP model to use, must be loaded in environment first",
                         default=cfg['PARAMETERS']['NLP_MODEL'], type=str)
+    parser.add_argument("--semantic_score_threshold", help="Word embedding similarity score threshold to find significant matches. Default is 0.8.",
+                        default=cfg['PARAMETERS'].get('SEMANTIC_SCORE_THRESHOLD', 0.8), type=str)
+    parser.add_argument("--jaccard_score_threshold", help="Jaccard similarity score threshold to find significant matches. Default is 0.8.",
+                        default=cfg['PARAMETERS'].get('JACCARD_SCORE_THRESHOLD', 0.8), type=str)
 
     # Read arguments from command line
     args = parser.parse_args()
 
     if args.notes_file == "None":
         args.notes_file = None
+    if args.common_terms_file == "None":
+        args.common_terms_file = None
 
     main(args)
