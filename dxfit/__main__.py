@@ -4,7 +4,7 @@ import pickle
 
 from .utils import *
 from .config import cfg, mondo, logger
-
+from .create_icd_to_mondo_map import *
 
 def main(main_args):
     """Rum DxFit"""
@@ -21,15 +21,22 @@ def main(main_args):
     nlp_model = main_args.nlp_model
     semantic_score_threshold = main_args.semantic_score_threshold
     jaccard_score_threshold = main_args.jaccard_score_threshold
+    update_icd_to_mondo_map = main_args.update_icd_to_mondo_map
 
     # combine disorders with ICD for an individual
     df = combine_disorder_icd(disorder_file, icd_file, notes_file)
 
     # read in icd_mondo_map and make lookup dictionary
     if icd_mondo_map_file is not None and 'disease_curie' in df.columns:
+        # if icd-to-mondo map file does not exist, create one from the mondo just created/loaded
+        if update_icd_to_mondo_map:
+            logger.info("Creating an ICD-to-Mondo map. This may take a while.")
+            run_all_icd_to_mondo_mappings(mondo, outfile=icd_mondo_map_file)
+
         mondo_icd_df = pd.read_table(icd_mondo_map_file)
         mondo_grouped = mondo_icd_df.groupby('mondo_id').expanded_icd.apply(lambda x: '|'.join(list(set(x)))).reset_index()
     else:
+        logger.info("Omitting ICD-to-Mondo mapping from DxFit.")
         # if the user omits the Mondo-to-ICD map file or the "disease_curie" column in the disorder_file, then Mondo mapping will be skipped
         mondo_grouped = pd.DataFrame(columns=["mondo_id", "expanded_icd"])
 
@@ -139,6 +146,12 @@ if __name__ == "__main__":
                         default=cfg['PARAMETERS'].get('SEMANTIC_SCORE_THRESHOLD', 0.8), type=str)
     parser.add_argument("--jaccard_score_threshold", help="Jaccard similarity score threshold to find significant matches. Default is 0.8.",
                         default=cfg['PARAMETERS'].get('JACCARD_SCORE_THRESHOLD', 0.8), type=str)
+    parser.add_argument(
+        '--update-icd-to-mondo-map',
+        type=bool,
+        default=cfg.getboolean('PARAMETERS', 'UPDATE_ICD_TO_MONDO_MAPPINGS', fallback=False),  # Default comes from config.ini
+        help="Update ICD-to-Mondo mappings from Monarch API (takes a few hours, default from config.ini)"
+    )
 
     # Read arguments from command line
     args = parser.parse_args()

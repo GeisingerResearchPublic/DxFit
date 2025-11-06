@@ -48,7 +48,7 @@ if not os.path.isfile(config_file):
     os.popen(f'cp {ROOT_DIR}/tests/data/custom_stopwords.txt {data_dir}')
     os.popen(f'cp {ROOT_DIR}/tests/data/discard_terms.txt {data_dir}')
     os.popen(f'cp {ROOT_DIR}/tests/data/common_terms.txt {data_dir}')
-    os.popen(f'cp {ROOT_DIR}/tests/data/2025-02-20_mondo_icd_mappings_from_api_expanded.txt {data_dir}')
+    os.popen(f'cp {ROOT_DIR}/tests/data/mondo_icd_mappings_from_api_expanded.txt {data_dir}')
 
 # if mondo.obo does not exist in data directory, then load it
 mondo_file = os.path.join(data_dir, 'mondo.obo')
