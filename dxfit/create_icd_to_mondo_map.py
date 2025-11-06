@@ -10,6 +10,15 @@ from pathlib import Path
 tqdm.pandas()
 
 def get_icd_for_mondo(mondo_id, cache_file, cache, counter):
+    """
+    Get ICD mappings for a given Mondo ID.
+
+    :param mondo_id: str, Mondo ID to query.
+    :param cache_file: str, Path to cache file.
+    :param cache: dict, Cache dictionary.
+    :param counter: int, Counter for when to cache to file.
+    :return:
+    """
     if counter % 1000 == 0:
         with open(cache_file, "w") as json_file:
             json.dump(cache, json_file, indent=4)
@@ -44,6 +53,12 @@ def get_icd_for_mondo(mondo_id, cache_file, cache, counter):
 
 
 def get_icd_for_mondo_wrapper(mondo_id_list):
+    """
+    Wrapper function to call get_icd_for_mondo for each Mondo ID in a list.
+
+    :param mondo_id_list: list, List of Mondo IDs.
+    :return: pandas.DataFrame, DataFrame containing ICD mappings for each Mondo ID.
+    """
     # File path to the JSON file
     cache_file = '~/.DxFit/data/mondo_icd_api_cache_tmp.json'
     cache_file = os.path.expanduser(cache_file)
@@ -74,6 +89,13 @@ def get_icd_for_mondo_wrapper(mondo_id_list):
 
 
 def split_ranges(input_string):
+    """
+    Split a given ICD string into ranges.
+    Example: M10-M15 -> [M10, M11, M12, M13, M14, M15]
+
+    :param input_string: str, ICD string to split.
+    :return: list, List of ICD ranges.
+    """
     if '-' not in input_string:
         return
 
@@ -139,7 +161,10 @@ def split_ranges(input_string):
 # Process ICD strings function
 def process_icd_strings(input_string):
     """
-    Process a given ICD string to expand ranges or reformat the input.
+    Process ICD strings to expand ranges and match patterns.
+
+    :param input_string: str, ICD string to process.
+    :return: list, List of expanded ICD strings.
     """
     if not isinstance(input_string, str):  # Ensure the input is a string
         return []  # Return an empty list for invalid input
@@ -161,6 +186,14 @@ def process_icd_strings(input_string):
 
 
 def create_mapping_file(mondo_icd_df, mondo, outfile):
+    """
+    Create a mapping file from ICD mappings and Mondo nodes.
+
+    :param mondo_icd_df: pandas.DataFrame, DataFrame containing ICD mappings and Mondo nodes.
+    :param mondo: nx.Graph, Mondo graph.
+    :param outfile: str, Path to output file.
+    :return: None
+    """
     mondo_icd_df['expanded_icd'] = mondo_icd_df.icd_code.progress_apply(process_icd_strings)
     mondo_icd_df = mondo_icd_df.explode('expanded_icd')
     mondo_icd_df = mondo_icd_df.dropna(subset=['expanded_icd'])
@@ -170,5 +203,12 @@ def create_mapping_file(mondo_icd_df, mondo, outfile):
 
 
 def run_all_icd_to_mondo_mappings(mondo, outfile):
+    """
+    Call Monarch API to get ICD mappings for all Mondo nodes and create a mapping file.
+
+    :param mondo: nx.Graph, Mondo graph.
+    :param outfile: str, Path to output file.
+    :return: None
+    """
     mondo_icd_df = get_icd_for_mondo_wrapper(mondo.nodes.keys())
     create_mapping_file(mondo_icd_df, mondo, outfile)
