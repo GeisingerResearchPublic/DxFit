@@ -60,7 +60,7 @@ python -m dxfit \
 --nlp_model en_core_web_sm \
 --semantic_score_threshold 0.8 \
 --jaccard_score_threshold 0.8 \
---update-icd-to-mondo-map False
+--update-icd-to-mondo-map 
 
 ```
 ## Arguments
@@ -79,7 +79,7 @@ python -m dxfit \
 | `--nlp_model`                | SpaCy model name (e.g., `en_core_web_sm`).                                                                                                                                                                                                                                                             |
 | `--semantic_score_threshold` | Minimum score for a significant semantic similarity match. Defaults to 0.8.                                                                                                                                                                                                                            |
 | `--jaccard_score_threshold`  | Minimum score for a significant Jaccard similarity match. Defaults to 0.8.                                                                                                                                                                                                                             |
-| `--update-icd-to-mondo-map`  | Boolean for whether `--icd_to_mondo_map_file` should be updated. Defaults to `False`.                                                                                                                                                                                                                   |
+| `--update_icd_to_mondo_map`  | Flag for whether `--icd_to_mondo_map_file` should be updated. Defaults to `False`.                                                                                                                                                                                                                     |
 
 
 ## Outputs

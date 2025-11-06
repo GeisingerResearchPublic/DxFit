@@ -147,8 +147,8 @@ if __name__ == "__main__":
     parser.add_argument("--jaccard_score_threshold", help="Jaccard similarity score threshold to find significant matches. Default is 0.8.",
                         default=cfg['PARAMETERS'].get('JACCARD_SCORE_THRESHOLD', 0.8), type=str)
     parser.add_argument(
-        '--update-icd-to-mondo-map',
-        type=bool,
+        '--update_icd_to_mondo_map',
+        action='store_true',  # Makes it a flag which defaults to False
         default=cfg.getboolean('PARAMETERS', 'UPDATE_ICD_TO_MONDO_MAPPINGS', fallback=False),  # Default comes from config.ini
         help="Update ICD-to-Mondo mappings from Monarch API (takes a few hours, default from config.ini)"
     )
