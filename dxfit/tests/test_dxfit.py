@@ -1,4 +1,5 @@
 import os, sys, unittest
+from unittest.mock import patch
 import pandas as pd
 
 from dxfit.utils import generate_ngrams, combine_disorder_icd, get_dx_match, get_gene_name_match, get_mondo_match_to_icd
@@ -22,7 +23,66 @@ class TestDxFit(unittest.TestCase):
         result = combine_disorder_icd(TestDxFit.test_disorder_file, TestDxFit.test_icd_file)
         self.assertTrue(result.shape[1] == 6)
         self.assertTrue(all([c in result.columns for c in ['individual_id', 'disease_curie', 'disease_title', 'gene_symbol', 'DX_CD', 'DX_NM']]))
+        self.assertTrue(result.individual_id.nunique() == 100)
 
+
+    @patch('dxfit.utils.logger.warning')  # Replace 'my_module' with the name of your module
+    def test_duplicate_logging(self, mock_warning):
+        # Create a mock disorder file with duplicates
+        disorder_data = {
+            "individual_id": [1, 2, 3, 2],  # Duplicate `2`
+            "disease_curie": [
+                "{'disease1', 'disease2'}",
+                "{'disease3', 'disease4', 'disease5'}",
+                "{'disease6'}",
+                "{'disease6'}",
+            ],
+            'disease_title': [
+                "{'disease1', 'disease2'}",
+                "{'disease3', 'disease4', 'disease5'}",
+                "{'disease6'}",
+                "{'disease6'}",
+            ],
+            'gene': ['gene1', 'gene2', 'gene3', 'gene4'],
+        }
+        disorders = pd.DataFrame(disorder_data)
+
+        icd_data = {
+            "individual_id": [1, 2, 3, 4],  # Duplicate `2`
+            "DX_NM": [
+                "{'ICD1', 'ICD2'}",
+                "{'ICD3', 'ICD4', 'ICD5'}",
+                "{'ICD6'}",
+                "{}",
+            ],
+            "DX_CD": [
+                "{'ICD1', 'ICD2'}",
+                "{'ICD3', 'ICD4', 'ICD5'}",
+                "{'ICD6'}",
+                "{}",
+            ]
+        }
+        icds = pd.DataFrame(icd_data)
+
+
+        # Define a side effect for mocking `pandas.read_table`
+        def mock_read_table(file_path, *args, **kwargs):
+            if file_path == "dummy_disorder_file":
+                return disorders
+            elif file_path == "dummy_icd_file":
+                return icds
+            else:
+                raise ValueError("Unexpected file path!")
+
+        # Mock `pandas.read_table` to return the appropriate DataFrame
+        with patch('pandas.read_table', side_effect=mock_read_table):
+            # Call the target function
+            combine_disorder_icd("dummy_disorder_file", "dummy_icd_file")
+
+            # Assert that logger.warning was called with the correct message
+            mock_warning.assert_called_once_with(
+                "Duplicate disorder records found based on 'individual_id' column"
+            )
 
     def test_generate_ngrams(self):
         s = "abcdefghij"

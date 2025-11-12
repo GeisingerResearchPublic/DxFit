@@ -21,8 +21,18 @@ def combine_disorder_icd(disorder_file, icd_file, notes_file=None):
     logger.info(f"Using disorder file: {disorder_file}")
     logger.info(f"Using ICD file: {icd_file}")
 
+    # read in disorder file and check for duplicate IDs
     disorders = pd.read_table(disorder_file)
+    has_duplicates = disorders["individual_id"].duplicated().any()
+    if has_duplicates:
+        logger.warning("Duplicate disorder records found based on 'individual_id' column")
+
+    # read in ICD file and check for duplicate IDs
     icds = pd.read_table(icd_file)
+    has_duplicates = icds["individual_id"].duplicated().any()
+    if has_duplicates:
+        logger.warning("Duplicate ICD records found based on 'individual_id' column")
+
     df = disorders.merge(icds, on='individual_id', how='inner')
     set_cols = ['DX_CD', 'DX_NM', 'disease_curie', 'disease_title']
     for col in set_cols:
@@ -35,7 +45,7 @@ def combine_disorder_icd(disorder_file, icd_file, notes_file=None):
         grouped_notes = notes.groupby('individual_id')['note_text'].apply(set).reset_index()
         df = df.merge(grouped_notes, on='individual_id', how='left')
 
-    logger.info(f"Number of individuals with disorders and ICD: {len(df)}")
+    logger.info(f"Number of individuals with disorders and ICD: {df.individual_id.nunique()}")
 
     return df
 
