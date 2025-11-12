@@ -38,7 +38,7 @@ class TestDxFit(unittest.TestCase):
         disorders = pd.DataFrame(disorder_data)
 
         icd_data = {
-            "individual_id": [1, 2, 3, 4],  # Duplicate `2`
+            "individual_id": [1, 2, 3, 4],
             "DX_NM": ["{}"] * 4,
             "DX_CD": ["{}"] * 4,
         }
