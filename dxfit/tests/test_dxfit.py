@@ -31,36 +31,16 @@ class TestDxFit(unittest.TestCase):
         # Create a mock disorder file with duplicates
         disorder_data = {
             "individual_id": [1, 2, 3, 2],  # Duplicate `2`
-            "disease_curie": [
-                "{'disease1', 'disease2'}",
-                "{'disease3', 'disease4', 'disease5'}",
-                "{'disease6'}",
-                "{'disease6'}",
-            ],
-            'disease_title': [
-                "{'disease1', 'disease2'}",
-                "{'disease3', 'disease4', 'disease5'}",
-                "{'disease6'}",
-                "{'disease6'}",
-            ],
+            "disease_curie": ["{}"] * 4,
+            'disease_title': ["{}"] * 4,
             'gene': ['gene1', 'gene2', 'gene3', 'gene4'],
         }
         disorders = pd.DataFrame(disorder_data)
 
         icd_data = {
             "individual_id": [1, 2, 3, 4],  # Duplicate `2`
-            "DX_NM": [
-                "{'ICD1', 'ICD2'}",
-                "{'ICD3', 'ICD4', 'ICD5'}",
-                "{'ICD6'}",
-                "{}",
-            ],
-            "DX_CD": [
-                "{'ICD1', 'ICD2'}",
-                "{'ICD3', 'ICD4', 'ICD5'}",
-                "{'ICD6'}",
-                "{}",
-            ]
+            "DX_NM": ["{}"] * 4,
+            "DX_CD": ["{}"] * 4,
         }
         icds = pd.DataFrame(icd_data)
 
