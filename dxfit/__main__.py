@@ -21,9 +21,10 @@ def main(main_args):
     nlp_model = main_args.nlp_model
     semantic_score_threshold = main_args.semantic_score_threshold
     jaccard_score_threshold = main_args.jaccard_score_threshold
+    do_create_control_cohort = main_args.create_control_cohort
 
     # combine disorders with ICD for an individual
-    df = combine_disorder_icd(disorder_file, icd_file, notes_file)
+    df = combine_disorder_icd(disorder_file, icd_file, notes_file, do_create_control_cohort)
 
     # read in icd_mondo_map and make lookup dictionary
     if icd_mondo_map_file is not None and 'disease_curie' in df.columns:
@@ -139,7 +140,12 @@ if __name__ == "__main__":
                         default=cfg['PARAMETERS'].get('SEMANTIC_SCORE_THRESHOLD', 0.8), type=str)
     parser.add_argument("--jaccard_score_threshold", help="Jaccard similarity score threshold to find significant matches. Default is 0.8.",
                         default=cfg['PARAMETERS'].get('JACCARD_SCORE_THRESHOLD', 0.8), type=str)
-
+    parser.add_argument(
+        '--create_control_cohort',
+        action='store_true',  # Makes it a flag which defaults to False
+        default=cfg.getboolean('PARAMETERS', 'CREATE_CONTROL_COHORT', fallback=False),  # Default comes from config.ini
+        help="Flag to create a random control cohort by scrambling individuals' assigned disorders (default `False` if not provided)"
+    )
     # Read arguments from command line
     args = parser.parse_args()
 
