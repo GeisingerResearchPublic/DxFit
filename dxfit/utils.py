@@ -39,6 +39,7 @@ def combine_disorder_icd(disorder_file, icd_file, notes_file=None, do_create_con
         df = pd.concat([df, control_df])
 
     set_cols = ['DX_CD', 'DX_NM', 'disease_curie', 'disease_title']
+    set_cols = [x for x in set_cols if x in df.columns]
     for col in set_cols:
         df[col] = df[col].apply(ast.literal_eval)
 

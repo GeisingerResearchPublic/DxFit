@@ -33,6 +33,7 @@ def main(main_args):
     else:
         # if the user omits the Mondo-to-ICD map file or the "disease_curie" column in the disorder_file, then Mondo mapping will be skipped
         mondo_grouped = pd.DataFrame(columns=["mondo_id", "expanded_icd"])
+        df['disease_curie'] = [{}]*len(df)
 
     # Load the undirected pruned Mondo graph object
     with open(os.path.expanduser(pruned_mondo_file), "rb") as f:  ## PRUNED VERSION
