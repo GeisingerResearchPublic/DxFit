@@ -10,7 +10,7 @@ ROOT_DIR = os.getenv("PROJECT_ROOT", os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(ROOT_DIR)  # Add the current directory to sys.path
 
 from . import __project__, __version__
-from prune_mondo import prune_mondo
+from .prune_mondo import prune_mondo
 
 # create logger
 logger = logging.getLogger(__project__)
