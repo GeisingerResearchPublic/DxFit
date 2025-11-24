@@ -22,13 +22,17 @@ pip install /path/to/en_core_sci_md.<version>.tar.gz
 ```
 If you plan to use a different SpaCy model, update the config or CLI argument accordingly.
 
-**4. Install local DxFit package**
+**4. Create an environmental variable for the source directory**
+```aiignore
+export PROJECT_ROOT=/path/to/cloned/dxfit
+```
+**5. Install local DxFit package**
 ```
 pip install ./dxfit/
 ```
 
 ## Test Install
-CorreFrom the project root directory `dxfit`, run:
+From the project root directory `dxfit`, run:
 ```
 python -m unittest dxfit.tests.test_dxfit
 ```
