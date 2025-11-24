@@ -6,7 +6,7 @@ import requests
 import subprocess
 
 # Add the directory for prune_mondo.py to sys.path
-ROOT_DIR = os.path.dirname(os.path.abspath(__file__))  # Directory of the current script
+ROOT_DIR = os.getenv("PROJECT_ROOT", os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(ROOT_DIR)  # Add the current directory to sys.path
 
 from . import __project__, __version__
@@ -42,13 +42,11 @@ new_config = False
 if not os.path.isfile(config_file):
     new_config = True
     logger.info("Creating config file and copying default files to data directory.")
-    # logger.error(f'Writing configuration file to: {config_file}.')
-    ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-    os.popen(f'cp {ROOT_DIR}/sample_config/config.ini {config_file}')
-    os.popen(f'cp {ROOT_DIR}/tests/data/custom_stopwords.txt {data_dir}')
-    os.popen(f'cp {ROOT_DIR}/tests/data/discard_terms.txt {data_dir}')
-    os.popen(f'cp {ROOT_DIR}/tests/data/common_terms.txt {data_dir}')
-    os.popen(f'cp {ROOT_DIR}/tests/data/2025-02-20_mondo_icd_mappings_from_api_expanded.txt {data_dir}')
+    os.popen(f'cp {ROOT_DIR}/dxfit/sample_config/config.ini {config_file}')
+    os.popen(f'cp {ROOT_DIR}/dxfit/tests/data/custom_stopwords.txt {data_dir}')
+    os.popen(f'cp {ROOT_DIR}/dxfit/tests/data/discard_terms.txt {data_dir}')
+    os.popen(f'cp {ROOT_DIR}/dxfit/tests/data/common_terms.txt {data_dir}')
+    os.popen(f'cp {ROOT_DIR}/dxfit/tests/data/2025-02-20_mondo_icd_mappings_from_api_expanded.txt {data_dir}')
 
 # if mondo.obo does not exist in data directory, then load it
 mondo_file = os.path.join(data_dir, 'mondo.obo')
