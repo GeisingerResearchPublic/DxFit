@@ -111,9 +111,13 @@ def get_dxfit_stacked_bar(
         'Near Dx Match (2 away)',
         'No DxFit',
     ]
+
+    if 'note_gene_match' not in data.columns:
+        order = [x for x in order if x != 'Gene Note Match']
+
     data[match_col] = pd.Categorical(data[match_col], categories=order, ordered=True)
 
-    dx_match_df = pd.DataFrame(data.groupby(['cohort'])[match_col].value_counts(normalize=True)).rename(
+    dx_match_df = pd.DataFrame(data.groupby(['cohort'], observed=False)[match_col].value_counts(normalize=True)).rename(
         columns={match_col: 'fraction'}).reset_index()
     dx_match_df['cohort_cat'] = dx_match_df['cohort']
     dx_match_df['cohort_cat'] = pd.Categorical(dx_match_df.cohort_cat, ordered=True)
@@ -176,7 +180,7 @@ def get_dxfit_stacked_bar(
             figure_size=(8, 6)
         )
         + xlab("")
-        + ylab('Percentage of Cohort')
+        + ylab('Fraction of Cohort')
         + ggtitle(title)
         + guides(
             fill=None,
