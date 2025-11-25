@@ -19,8 +19,8 @@ def main(main_args):
     output_file = main_args.output_file
     plot_output_file = main_args.plot_output_file
     nlp_model = main_args.nlp_model
-    semantic_score_threshold = main_args.semantic_score_threshold
-    jaccard_score_threshold = main_args.jaccard_score_threshold
+    semantic_score_threshold = float(main_args.semantic_score_threshold)
+    jaccard_score_threshold = float(main_args.jaccard_score_threshold)
     do_create_control_cohort = main_args.create_control_cohort
 
     # combine disorders with ICD for an individual
