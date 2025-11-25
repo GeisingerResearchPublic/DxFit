@@ -111,6 +111,10 @@ def get_dxfit_stacked_bar(
         'Near Dx Match (2 away)',
         'No DxFit',
     ]
+
+    if 'note_gene_match' not in data.columns:
+        order = [x for x in order if x != 'Gene Note Match']
+
     data[match_col] = pd.Categorical(data[match_col], categories=order, ordered=True)
 
     dx_match_df = pd.DataFrame(data.groupby(['cohort'], observed=False)[match_col].value_counts(normalize=True)).rename(
