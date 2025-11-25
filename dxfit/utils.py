@@ -1,3 +1,5 @@
+from venv import create
+
 import pandas as pd
 from plotnine import *
 import ast
@@ -9,7 +11,13 @@ from .matching_utils import *
 tqdm.pandas(desc="Processing rows")
 
 
-def combine_disorder_icd(disorder_file, icd_file, notes_file=None):
+def create_control_cohort(disorders, icds):
+    disorders['individual_id'] = icds.individual_id.sample(len(disorders), replace=True, random_state=112).reset_index(drop=True)
+    random_df = disorders.merge(icds, on='individual_id', how='inner')
+    random_df['cohort'] = 'random_controls'
+    return random_df.drop_duplicates(subset=['individual_id'])
+
+def combine_disorder_icd(disorder_file, icd_file, notes_file=None, do_create_control_cohort=False):
     """
     Reads disorder and ICD files, parses set-like fields, and merges the files on individual ID.
 
@@ -21,10 +29,27 @@ def combine_disorder_icd(disorder_file, icd_file, notes_file=None):
     logger.info(f"Using disorder file: {disorder_file}")
     logger.info(f"Using ICD file: {icd_file}")
 
+    # read in disorder file and check for duplicate IDs
     disorders = pd.read_table(disorder_file)
+    has_duplicates = disorders["individual_id"].duplicated().any()
+    if has_duplicates:
+        logger.warning("Duplicate disorder records found based on 'individual_id' column")
+
+    # read in ICD file and check for duplicate IDs
     icds = pd.read_table(icd_file)
+    has_duplicates = icds["individual_id"].duplicated().any()
+    if has_duplicates:
+        logger.warning("Duplicate ICD records found based on 'individual_id' column")
+
     df = disorders.merge(icds, on='individual_id', how='inner')
+    if do_create_control_cohort:
+        logger.info("Creating random controls.")
+        control_df = create_control_cohort(disorders, icds)
+        df['cohort'] = 'cases'
+        df = pd.concat([df, control_df])
+
     set_cols = ['DX_CD', 'DX_NM', 'disease_curie', 'disease_title']
+    set_cols = [x for x in set_cols if x in df.columns]
     for col in set_cols:
         df[col] = df[col].apply(ast.literal_eval)
 
@@ -35,7 +60,7 @@ def combine_disorder_icd(disorder_file, icd_file, notes_file=None):
         grouped_notes = notes.groupby('individual_id')['note_text'].apply(set).reset_index()
         df = df.merge(grouped_notes, on='individual_id', how='left')
 
-    logger.info(f"Number of individuals with disorders and ICD: {len(df)}")
+    logger.info(f"Number of individuals with disorders and ICD: {df.individual_id.nunique()}")
 
     return df
 
@@ -74,15 +99,7 @@ def get_dxfit_stacked_bar(
     ]
 
     if not 'cohort' in data.columns:
-        cohort_col = 'cohort'
-        data[cohort_col] = True
-
-    dx_match_df = pd.DataFrame(data.groupby([cohort_col])[match_col].value_counts(normalize=True)).rename(
-        columns={match_col: 'fraction'}).reset_index()
-    dx_match_df['cohort_cat'] = dx_match_df[cohort_col]
-    dx_match_df['cohort_cat'] = pd.Categorical(dx_match_df.cohort_cat, ordered=True)
-    dx_match_df = dx_match_df.loc[~dx_match_df[match_col].isin(remove_categories)].copy()
-    dx_match_df['confidence_dx_match_type'] = dx_match_df[match_col].isin(confident_dx_match_types)
+        data['cohort'] = 'cases'
 
     order = [
         'Gene Dx Match',
@@ -94,6 +111,14 @@ def get_dxfit_stacked_bar(
         'Near Dx Match (2 away)',
         'No DxFit',
     ]
+    data[match_col] = pd.Categorical(data[match_col], categories=order, ordered=True)
+
+    dx_match_df = pd.DataFrame(data.groupby(['cohort'])[match_col].value_counts(normalize=True)).rename(
+        columns={match_col: 'fraction'}).reset_index()
+    dx_match_df['cohort_cat'] = dx_match_df['cohort']
+    dx_match_df['cohort_cat'] = pd.Categorical(dx_match_df.cohort_cat, ordered=True)
+    dx_match_df = dx_match_df.loc[~dx_match_df[match_col].isin(remove_categories)].copy()
+    dx_match_df['confidence_dx_match_type'] = dx_match_df[match_col].isin(confident_dx_match_types)
     order = [item for item in order if item in dx_match_df[match_col].unique()]
     order.reverse()
 
@@ -158,7 +183,7 @@ def get_dxfit_stacked_bar(
             alpha=guide_legend(
                 title="",  # Custom legend title
                 override_aes={
-                    "fill": [colors[1]] * (~dx_match_df.confidence_dx_match_type).sum() + [colors[0]] * dx_match_df.confidence_dx_match_type.sum(),
+                    "fill": [colors[1]] * (~dx_match_df[dx_match_df.cohort==dx_match_df.cohort.values[0]].confidence_dx_match_type).sum() + [colors[0]] * dx_match_df[dx_match_df.cohort==dx_match_df.cohort.values[0]].confidence_dx_match_type.sum(),
                     "alpha": alpha_for_legend,
                     "label": None,
                 }  # Custom legend colors
@@ -167,6 +192,6 @@ def get_dxfit_stacked_bar(
     )
 
     plot.show()
-    plot.save(file_name, width=6.4, height=height, dpi=300)  # Save as PNG file
+    plot.save(os.path.expanduser(file_name), width=6.4, height=height, dpi=300)  # Save as PNG file
 
     return dx_match_df

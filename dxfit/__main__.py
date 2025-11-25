@@ -22,9 +22,10 @@ def main(main_args):
     semantic_score_threshold = main_args.semantic_score_threshold
     jaccard_score_threshold = main_args.jaccard_score_threshold
     update_icd_to_mondo_map = main_args.update_icd_to_mondo_map
+    do_create_control_cohort = main_args.create_control_cohort
 
     # combine disorders with ICD for an individual
-    df = combine_disorder_icd(disorder_file, icd_file, notes_file)
+    df = combine_disorder_icd(disorder_file, icd_file, notes_file, do_create_control_cohort)
 
     # read in icd_mondo_map and make lookup dictionary
     if icd_mondo_map_file is not None and 'disease_curie' in df.columns:
@@ -39,6 +40,7 @@ def main(main_args):
         logger.info("Omitting ICD-to-Mondo mapping from DxFit.")
         # if the user omits the Mondo-to-ICD map file or the "disease_curie" column in the disorder_file, then Mondo mapping will be skipped
         mondo_grouped = pd.DataFrame(columns=["mondo_id", "expanded_icd"])
+        df['disease_curie'] = [{}]*len(df)
 
     # Load the undirected pruned Mondo graph object
     with open(os.path.expanduser(pruned_mondo_file), "rb") as f:  ## PRUNED VERSION
@@ -152,7 +154,12 @@ if __name__ == "__main__":
         default=cfg.getboolean('PARAMETERS', 'UPDATE_ICD_TO_MONDO_MAPPINGS', fallback=False),  # Default comes from config.ini
         help="Update ICD-to-Mondo mappings from Monarch API (takes a few hours, default from config.ini)"
     )
-
+    parser.add_argument(
+        '--create_control_cohort',
+        action='store_true',  # Makes it a flag which defaults to False
+        default=cfg.getboolean('PARAMETERS', 'CREATE_CONTROL_COHORT', fallback=False),  # Default comes from config.ini
+        help="Flag to create a random control cohort by scrambling individuals' assigned disorders (default `False` if not provided)"
+    )
     # Read arguments from command line
     args = parser.parse_args()
 
