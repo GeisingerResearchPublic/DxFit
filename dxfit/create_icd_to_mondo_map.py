@@ -77,7 +77,7 @@ def get_icd_for_mondo_wrapper(mondo_id_list):
 
     counter = 0
     results_list=[]
-    for mondo_id in tqdm(mondo_id_list, desc="Calling Monarch API for each Mondo ID:"):
+    for mondo_id in tqdm(mondo_id_list, desc="Calling Monarch API for each Mondo ID"):
         counter += 1
         result = get_icd_for_mondo(mondo_id, cache_file, cache, counter)
         if result is not None:
