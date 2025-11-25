@@ -229,5 +229,5 @@ def run_all_icd_to_mondo_mappings(mondo, outfile):
     # Create a subgraph with only the descendants of the root term
     mondo_human_disorders = mondo.subgraph(descendants).copy()
 
-    mondo_icd_df = get_icd_for_mondo_wrapper(list(mondo_human_disorders.nodes.keys())[:300])
+    mondo_icd_df = get_icd_for_mondo_wrapper(mondo_human_disorders.nodes.keys())
     create_mapping_file(mondo_icd_df, mondo, outfile)
