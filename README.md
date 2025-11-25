@@ -22,15 +22,19 @@ pip install /path/to/en_core_sci_md.<version>.tar.gz
 ```
 If you plan to use a different SpaCy model, update the config or CLI argument accordingly.
 
-**4. Install local DxFit package**
+**4. Create an environmental variable for the source directory**
+```aiignore
+export PROJECT_ROOT=/path/to/cloned/dxfit
+```
+**5. Install local DxFit package**
 ```
 pip install ./dxfit/
 ```
 
 ## Test Install
-From the project root directory `DxFit`, run:
+From the project root directory `dxfit`, run:
 ```
-python -m unittest ./dxfit/tests/test_dxfit.py
+python -m unittest dxfit.tests.test_dxfit
 ```
 **Warning:**  The first time DxFit is run, if there is no directory `~/.DxFit/` with `config.ini`, an error will occur. The directory will be created, default input files will be copied there, and a pruned mondo file will be created. 
 
@@ -38,9 +42,9 @@ Once default files are copied to `~/.DxFit/data` and the user has a pruned mondo
 End-to-end test with output
 ```
 python -m dxfit \
---disorder_file ./DxFit/tests/data/individual_genetic_disorder.tsv \
---icd_file ./DxFit/tests/data/individual_icd.tsv \
---output_file ./DxFit/tests/data/test_output.tsv
+--disorder_file ./dxfit/tests/data/individual_genetic_disorder.tsv \
+--icd_file ./dxfit/tests/data/individual_icd.tsv \
+--output_file ./dxfit/tests/data/test_output.tsv
 ```
 
 ## Usage
@@ -59,8 +63,7 @@ python -m dxfit \
 --plot_output_file path/to/DxFit_output.txt \
 --nlp_model en_core_web_sm \
 --semantic_score_threshold 0.8 \
---jaccard_score_threshold 0.8 \
---create_control_cohort
+--jaccard_score_threshold 0.8
 ```
 ## Arguments
 | Argument                     | Description                                                                                                                                                                                                                                                                                            |

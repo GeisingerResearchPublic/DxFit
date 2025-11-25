@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9"]  # Test on multiple Python versions
+
+    steps:
+      # Step 1: Checkout the repository
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # Step 2: Set up Miniconda
+      - name: Set up Miniconda
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          auto-activate-base: false  # Prevent auto-activating the base environment
+          python-version: ${{ matrix.python-version }}
+          environment-file: dxfit_env.yml  # Points to the environment file in your repo
+          activate-environment: dxfit_env  # Automatically activates the environment
+
+      # Step 3a: Set up DxFit configuration
+      - name: Set up DxFit configuration
+        run: |
+          mkdir -p ~/.DxFit
+          mkdir -p ~/.DxFit/data
+          cp dxfit/sample_config/config.ini ~/.DxFit/config.ini  # Ensure the config is in place
+
+      # Step 3b: Verify conda environment creation
+      - name: Verify Conda Environment
+        run: conda info --envs
+
+      # Step 4: Install additional dependencies with mamba (if required)
+      - name: Install mamba and update environment
+        run: |
+          eval "$(conda shell.bash hook)"
+          conda install -n base -c conda-forge mamba
+          mamba env update -f dxfit_env.yml  # Update the environment using the file
+
+      # Step 5: Test installation of your package and dependencies
+      - name: Install package
+        run: |
+          eval "$(conda shell.bash hook)"
+          conda activate dxfit_env
+          pip install .  # Install your project locally within the Conda environment
+
+      # Step 6: Run tests with pytest
+      - name: Run tests
+        run: |
+          eval "$(conda shell.bash hook)"
+          conda activate dxfit_env  # Ensure the environment is activated
+          python -m unittest dxfit.tests.test_dxfit
