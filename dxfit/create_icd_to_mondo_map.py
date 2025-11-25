@@ -4,6 +4,7 @@ import requests
 import pandas as pd
 from tqdm import tqdm
 import json, os, re
+import networkx as nx
 from pathlib import Path
 
 # instantiate
@@ -33,6 +34,8 @@ def get_icd_for_mondo(mondo_id, cache_file, cache, counter):
     if 'xref' not in json_data:
         cache[mondo_id] = None
         return
+
+    # Get Mondo to ICD mappings
     map_list = json_data['xref']
     if not bool(map_list):
         cache[mondo_id] = None
@@ -43,9 +46,12 @@ def get_icd_for_mondo(mondo_id, cache_file, cache, counter):
         cache[mondo_id] = None
         return
 
+    # get names and synonyms
     disease_dict = {
         'mondo_id': mondo_id,
         'icd_map': icd_list,
+        'disorder_name': json_data['name'],
+        'synonyms': json_data['synonym']
     }
     cache[mondo_id] = disease_dict
 
@@ -78,12 +84,18 @@ def get_icd_for_mondo_wrapper(mondo_id_list):
             results_list.append(result)
 
     mondo_icd = pd.DataFrame(results_list)
+
+    # write to file
+    mondo_icd.to_pickle('~/.DxFit/data/mondo_api_cache.pkl')
+
+    # process ICD codes
     mondo_icd_long = mondo_icd.explode('icd_map')
     mondo_icd_long[['icd_type', 'icd_code']] = mondo_icd_long['icd_map'].str.split(":", expand=True)
     mondo_icd_long.head()
 
     # if we made it this far, we can delete the tmp cache file
-    os.remove(cache_file)
+    if os.path.exists(cache_file) and os.path.isfile(cache_file):
+        os.remove(cache_file)
 
     return mondo_icd_long
 
@@ -210,5 +222,12 @@ def run_all_icd_to_mondo_mappings(mondo, outfile):
     :param outfile: str, Path to output file.
     :return: None
     """
-    mondo_icd_df = get_icd_for_mondo_wrapper(mondo.nodes.keys())
+    # limit to descendents of root term for human disease
+    root_term = 'MONDO:0700096'
+    descendants = nx.ancestors(mondo, root_term)
+    descendants.add(root_term)
+    # Create a subgraph with only the descendants of the root term
+    mondo_human_disorders = mondo.subgraph(descendants).copy()
+
+    mondo_icd_df = get_icd_for_mondo_wrapper(list(mondo_human_disorders.nodes.keys())[:300])
     create_mapping_file(mondo_icd_df, mondo, outfile)

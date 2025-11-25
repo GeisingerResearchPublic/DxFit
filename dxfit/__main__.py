@@ -23,6 +23,7 @@ def main(main_args):
     jaccard_score_threshold = float(main_args.jaccard_score_threshold)
     update_icd_to_mondo_map = main_args.update_icd_to_mondo_map
     do_create_control_cohort = main_args.create_control_cohort
+    use_mondo_synonyms = main_args.use_mondo_synonyms
 
     # combine disorders with ICD for an individual
     df = combine_disorder_icd(disorder_file, icd_file, notes_file, do_create_control_cohort)
@@ -36,6 +37,23 @@ def main(main_args):
 
         mondo_icd_df = pd.read_table(icd_mondo_map_file)
         mondo_grouped = mondo_icd_df.groupby('mondo_id').expanded_icd.apply(lambda x: '|'.join(list(set(x)))).reset_index()
+
+        # if disease names are not provided or if user wants to use mondo synonyms, then read in Monarch API output
+        if 'DX_NM' not in df.columns or use_mondo_synonyms:
+            mondo_dat = pd.read_pickle('~/.DxFit/data/mondo_api_cache.pkl')
+
+            if 'DX_NM' not in df.columns:
+                # if the user does not provide disorder names, then we will look them up by Mondo ID
+                mondo_name_lookup = dict(zip(mondo_dat['mondo_id'], mondo_dat['disorder_name']))
+                df["DX_NM"] = df["disease_curie"].apply(
+                    lambda mondo_ids: {mondo_name_lookup[mondo_id] for mondo_id in mondo_ids if mondo_id in mondo_name_lookup}
+                )
+
+            if use_mondo_synonyms:
+                # combine synonyms with dx_nm column
+                synonym_lookup = dict(zip(mondo_dat["mondo_id"], mondo_dat["synonyms"]))
+                df["DX_NM"] = df.apply(add_synonyms, lookup_dict=synonym_lookup, axis=1)
+
     else:
         logger.info("Omitting ICD-to-Mondo mapping from DxFit.")
         # if the user omits the Mondo-to-ICD map file or the "disease_curie" column in the disorder_file, then Mondo mapping will be skipped
@@ -160,6 +178,13 @@ if __name__ == "__main__":
         default=cfg.getboolean('PARAMETERS', 'CREATE_CONTROL_COHORT', fallback=False),  # Default comes from config.ini
         help="Flag to create a random control cohort by scrambling individuals' assigned disorders (default `False` if not provided)"
     )
+    parser.add_argument(
+        '--use_mondo_synonyms',
+        action='store_true',  # Makes it a flag which defaults to False
+        default=cfg.getboolean('PARAMETERS', 'USE_MONDO_SYNONYMS', fallback=False),  # Default comes from config.ini
+        help="Flag for whether to perform linguistic similarity matching on Mondo disorder synonyms provided by Monarch API (default `False` if not provided)"
+    )
+
     # Read arguments from command line
     args = parser.parse_args()
 

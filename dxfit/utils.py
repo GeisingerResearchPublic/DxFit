@@ -65,6 +65,26 @@ def combine_disorder_icd(disorder_file, icd_file, notes_file=None, do_create_con
     return df
 
 
+def add_synonyms(row, lookup_dict):
+    """
+    Add Mondo disease name synonyms to DX_NM set.
+
+    :param row: input row
+    :return: DX_NM combined with synonyms
+    """
+    # Retrieve existing DX_NM set
+    dx_nm_set = row["DX_NM"]
+
+    # Find synonyms for all disease_curie Mondo IDs
+    synonyms = set()
+    for mondo_id in row["disease_curie"]:
+        if mondo_id in lookup_dict:
+            synonyms.update(lookup_dict[mondo_id])  # Add synonyms to the set
+
+    # Combine existing DX_NM set with the synonyms
+    return dx_nm_set.union(synonyms)
+
+
 def get_dxfit_stacked_bar(
         data,
         match_col='DxFit',
