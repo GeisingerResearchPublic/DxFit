@@ -73,13 +73,13 @@ def add_synonyms(row, lookup_dict):
     :return: DX_NM combined with synonyms
     """
     # Retrieve existing DX_NM set
-    dx_nm_set = row["DX_NM"]
+    dx_nm_set = row["disease_title"]
 
     # Find synonyms for all disease_curie Mondo IDs
     synonyms = set()
     for mondo_id in row["disease_curie"]:
         if mondo_id in lookup_dict:
-            synonyms.update(lookup_dict[mondo_id])  # Add synonyms to the set
+            synonyms.update(lookup_dict.get(mondo_id, set()))  # Add synonyms to the set
 
     # Combine existing DX_NM set with the synonyms
     return dx_nm_set.union(synonyms)

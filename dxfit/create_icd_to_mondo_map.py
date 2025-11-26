@@ -32,26 +32,21 @@ def get_icd_for_mondo(mondo_id, cache_file, cache, counter):
     r = requests.get(url)
     json_data = r.json()
     if 'xref' not in json_data:
-        cache[mondo_id] = None
-        return
-
-    # Get Mondo to ICD mappings
-    map_list = json_data['xref']
-    if not bool(map_list):
-        cache[mondo_id] = None
-        return
+        map_list = []
+    else:
+        # Get Mondo to ICD mappings
+        map_list = json_data['xref']
+        if not bool(map_list):
+            map_list = []
 
     icd_list = [x for x in map_list if 'ICD' in x]
-    if not bool(icd_list):
-        cache[mondo_id] = None
-        return
 
     # get names and synonyms
     disease_dict = {
         'mondo_id': mondo_id,
         'icd_map': icd_list,
-        'disorder_name': json_data['name'],
-        'synonyms': json_data['synonym']
+        'disorder_name': json_data['name'] if 'name' in json_data else None,
+        'synonyms': json_data['synonym'] if 'synonym' in json_data else [],
     }
     cache[mondo_id] = disease_dict
 

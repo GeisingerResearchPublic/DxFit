@@ -39,20 +39,21 @@ def main(main_args):
         mondo_grouped = mondo_icd_df.groupby('mondo_id').expanded_icd.apply(lambda x: '|'.join(list(set(x)))).reset_index()
 
         # if disease names are not provided or if user wants to use mondo synonyms, then read in Monarch API output
-        if 'DX_NM' not in df.columns or use_mondo_synonyms:
+        if 'disease_title' not in df.columns or use_mondo_synonyms:
             mondo_dat = pd.read_pickle('~/.DxFit/data/mondo_api_cache.pkl')
 
-            if 'DX_NM' not in df.columns:
+            if 'disease_title' not in df.columns:
                 # if the user does not provide disorder names, then we will look them up by Mondo ID
                 mondo_name_lookup = dict(zip(mondo_dat['mondo_id'], mondo_dat['disorder_name']))
-                df["DX_NM"] = df["disease_curie"].apply(
+                df["disease_title"] = df["disease_curie"].apply(
                     lambda mondo_ids: {mondo_name_lookup[mondo_id] for mondo_id in mondo_ids if mondo_id in mondo_name_lookup}
                 )
 
             if use_mondo_synonyms:
+                logger.info(f"Using Mondo synonyms for linguistic similarity matching.")
                 # combine synonyms with dx_nm column
-                synonym_lookup = dict(zip(mondo_dat["mondo_id"], mondo_dat["synonyms"]))
-                df["DX_NM"] = df.apply(add_synonyms, lookup_dict=synonym_lookup, axis=1)
+                synonym_lookup = dict(zip(mondo_dat.dropna(subset=['synonyms'])["mondo_id"], mondo_dat.dropna(subset=['synonyms'])["synonyms"]))
+                df["disease_title"] = df.apply(add_synonyms, lookup_dict=synonym_lookup, axis=1)
 
     else:
         logger.info("Omitting ICD-to-Mondo mapping from DxFit.")
