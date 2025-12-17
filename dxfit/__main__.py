@@ -1,10 +1,11 @@
 import argparse
+import os.path
 import pickle
 
 
 from .utils import *
 from .config import cfg, mondo, logger
-
+from .create_icd_to_mondo_map import *
 
 def main(main_args):
     """Rum DxFit"""
@@ -21,16 +22,45 @@ def main(main_args):
     nlp_model = main_args.nlp_model
     semantic_score_threshold = float(main_args.semantic_score_threshold)
     jaccard_score_threshold = float(main_args.jaccard_score_threshold)
+    update_icd_to_mondo_map = main_args.update_icd_to_mondo_map
     do_create_control_cohort = main_args.create_control_cohort
+    use_mondo_synonyms = main_args.use_mondo_synonyms
 
     # combine disorders with ICD for an individual
     df = combine_disorder_icd(disorder_file, icd_file, notes_file, do_create_control_cohort)
 
     # read in icd_mondo_map and make lookup dictionary
     if icd_mondo_map_file is not None and 'disease_curie' in df.columns:
+        # if icd-to-mondo map file does not exist, create one from the mondo just created/loaded
+        if update_icd_to_mondo_map or (
+                ('disease_title' not in df.columns or use_mondo_synonyms)
+                and not os.path.isfile(os.path.expanduser('~/.DxFit/data/mondo_api_cache.pkl'))
+        ):
+            logger.info("Creating an ICD-to-Mondo map. This may take a while.")
+            run_all_icd_to_mondo_mappings(mondo, outfile=icd_mondo_map_file)
+
         mondo_icd_df = pd.read_table(icd_mondo_map_file)
         mondo_grouped = mondo_icd_df.groupby('mondo_id').expanded_icd.apply(lambda x: '|'.join(list(set(x)))).reset_index()
+
+        # if disease names are not provided or if user wants to use mondo synonyms, then read in Monarch API output
+        if 'disease_title' not in df.columns or use_mondo_synonyms:
+            mondo_dat = pd.read_pickle('~/.DxFit/data/mondo_api_cache.pkl')
+
+            if 'disease_title' not in df.columns:
+                # if the user does not provide disorder names, then we will look them up by Mondo ID
+                mondo_name_lookup = dict(zip(mondo_dat['mondo_id'], mondo_dat['disorder_name']))
+                df["disease_title"] = df["disease_curie"].apply(
+                    lambda mondo_ids: {mondo_name_lookup[mondo_id] for mondo_id in mondo_ids if mondo_id in mondo_name_lookup}
+                )
+
+            if use_mondo_synonyms:
+                logger.info(f"Using Mondo synonyms for linguistic similarity matching.")
+                # combine synonyms with dx_nm column
+                synonym_lookup = dict(zip(mondo_dat.dropna(subset=['synonyms'])["mondo_id"], mondo_dat.dropna(subset=['synonyms'])["synonyms"]))
+                df["disease_title"] = df.apply(add_synonyms, lookup_dict=synonym_lookup, axis=1)
+
     else:
+        logger.info("Omitting ICD-to-Mondo mapping from DxFit.")
         # if the user omits the Mondo-to-ICD map file or the "disease_curie" column in the disorder_file, then Mondo mapping will be skipped
         mondo_grouped = pd.DataFrame(columns=["mondo_id", "expanded_icd"])
         df['disease_curie'] = [{}]*len(df)
@@ -47,7 +77,7 @@ def main(main_args):
 
     # read discard terms
     with open(os.path.expanduser(discard_terms_file), 'r') as file:
-        discard_terms = file.readlines()
+        discard_terms = [line.strip() for line in file.readlines()]
 
     uniq_mondo_dx_pairs, dx_nlp_dict, disease_nlp_dict, dx_ngrams_dict, disease_ngrams_dict = preprocess_similarity_scoring(df, nlp, discard_terms)
     logger.info('Done preprocessing')
@@ -142,11 +172,24 @@ if __name__ == "__main__":
     parser.add_argument("--jaccard_score_threshold", help="Jaccard similarity score threshold to find significant matches. Default is 0.8.",
                         default=cfg['PARAMETERS'].get('JACCARD_SCORE_THRESHOLD', 0.8), type=str)
     parser.add_argument(
+        '--update_icd_to_mondo_map',
+        action='store_true',  # Makes it a flag which defaults to False
+        default=cfg.getboolean('PARAMETERS', 'UPDATE_ICD_TO_MONDO_MAPPINGS', fallback=False),  # Default comes from config.ini
+        help="Update ICD-to-Mondo mappings from Monarch API (takes a few hours, default from config.ini)"
+    )
+    parser.add_argument(
         '--create_control_cohort',
         action='store_true',  # Makes it a flag which defaults to False
         default=cfg.getboolean('PARAMETERS', 'CREATE_CONTROL_COHORT', fallback=False),  # Default comes from config.ini
         help="Flag to create a random control cohort by scrambling individuals' assigned disorders (default `False` if not provided)"
     )
+    parser.add_argument(
+        '--use_mondo_synonyms',
+        action='store_true',  # Makes it a flag which defaults to False
+        default=cfg.getboolean('PARAMETERS', 'USE_MONDO_SYNONYMS', fallback=False),  # Default comes from config.ini
+        help="Flag for whether to perform linguistic similarity matching on Mondo disorder synonyms provided by Monarch API (default `False` if not provided)"
+    )
+
     # Read arguments from command line
     args = parser.parse_args()
 
