@@ -18,7 +18,7 @@ def setup_nlp(nlp_model, custom_stopwords_file):
     nlp = spacy.load(nlp_model)
 
     with open(os.path.expanduser(custom_stopwords_file), 'r') as file:
-        custom_stopwords = file.readlines()
+        custom_stopwords = [line.strip() for line in file.readlines()]
 
     all_stopwords = nlp.Defaults.stop_words
     logger.info(f'Number of default stopwords: {len(all_stopwords)}')

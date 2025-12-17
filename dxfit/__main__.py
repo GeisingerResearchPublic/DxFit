@@ -1,4 +1,5 @@
 import argparse
+import os.path
 import pickle
 
 
@@ -31,7 +32,10 @@ def main(main_args):
     # read in icd_mondo_map and make lookup dictionary
     if icd_mondo_map_file is not None and 'disease_curie' in df.columns:
         # if icd-to-mondo map file does not exist, create one from the mondo just created/loaded
-        if update_icd_to_mondo_map:
+        if update_icd_to_mondo_map or (
+                ('disease_title' not in df.columns or use_mondo_synonyms)
+                and not os.path.isfile(os.path.expanduser('~/.DxFit/data/mondo_api_cache.pkl'))
+        ):
             logger.info("Creating an ICD-to-Mondo map. This may take a while.")
             run_all_icd_to_mondo_mappings(mondo, outfile=icd_mondo_map_file)
 
@@ -73,7 +77,7 @@ def main(main_args):
 
     # read discard terms
     with open(os.path.expanduser(discard_terms_file), 'r') as file:
-        discard_terms = file.readlines()
+        discard_terms = [line.strip() for line in file.readlines()]
 
     uniq_mondo_dx_pairs, dx_nlp_dict, disease_nlp_dict, dx_ngrams_dict, disease_ngrams_dict = preprocess_similarity_scoring(df, nlp, discard_terms)
     logger.info('Done preprocessing')
