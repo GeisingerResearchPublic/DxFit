@@ -64,6 +64,7 @@ class TestDxFit(unittest.TestCase):
                 "Duplicate disorder records found based on 'individual_id' column"
             )
 
+
     def test_generate_ngrams(self):
         s = "abcdefghij"
         result = generate_ngrams(s, 2)
@@ -181,6 +182,42 @@ class TestDxFit(unittest.TestCase):
         df = combine_disorder_icd(TestDxFit.test_disorder_file, TestDxFit.test_icd_file)
         df = get_mondo_match_to_icd(df, mondo_grouped=pd.DataFrame(columns=["mondo_id", "expanded_icd"]))
         self.assertTrue(df.monarch_mondo_count.sum() == 0)
+
+
+    def test_nan_dx_nm(self):
+        # Create a mock disorder file with duplicates
+        disorder_data = {
+            "individual_id": [1, 2, 3, 4, 5],  # Duplicate `2`
+            "disease_curie": ["{}"] * 5,
+            'disease_title': ["{}"] * 5,
+            'gene': ['gene1', 'gene2', 'gene3', 'gene4', 'gene5'],
+        }
+        disorders = pd.DataFrame(disorder_data)
+
+        icd_data = {
+            "individual_id": [1, 2, 3, 4, 5],
+            "DX_NM": ["{'diabetes', 'heart disease'}", "{'banana'}", "nan", "{'nan', 'banana'}", None],
+            "DX_CD": ["{}"] * 5,
+            "expected_results": [{'diabetes', 'heart disease'}, {'banana'}, {}, {'nan', 'banana'}, {}]
+        }
+        icds = pd.DataFrame(icd_data)
+
+        # Define a side effect for mocking `pandas.read_table`
+        def mock_read_table(file_path, *args, **kwargs):
+            if file_path == "dummy_disorder_file":
+                return disorders
+            elif file_path == "dummy_icd_file":
+                return icds
+            else:
+                raise ValueError("Unexpected file path!")
+
+
+        # Mock `pandas.read_table` to return the appropriate DataFrame
+        with patch('pandas.read_table', side_effect=mock_read_table):
+            # Call the target function
+            result = combine_disorder_icd("dummy_disorder_file", "dummy_icd_file")
+
+            self.assertTrue((result.DX_NM == result.expected_results).all())
 
 
 if __name__ == '__main__':
