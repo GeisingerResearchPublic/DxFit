@@ -17,6 +17,7 @@ def create_control_cohort(disorders, icds):
     random_df['cohort'] = 'random_controls'
     return random_df.drop_duplicates(subset=['individual_id'])
 
+
 def combine_disorder_icd(disorder_file, icd_file, notes_file=None, do_create_control_cohort=False):
     """
     Reads disorder and ICD files, parses set-like fields, and merges the files on individual ID.
@@ -51,7 +52,7 @@ def combine_disorder_icd(disorder_file, icd_file, notes_file=None, do_create_con
     set_cols = ['DX_CD', 'DX_NM', 'disease_curie', 'disease_title']
     set_cols = [x for x in set_cols if x in df.columns]
     for col in set_cols:
-        df[col] = df[col].apply(ast.literal_eval)
+        df[col] = df[col].astype(str).apply(_safe_literal_eval)
 
     if notes_file:
         logger.info(f"Using notes file: {notes_file}")
@@ -63,6 +64,14 @@ def combine_disorder_icd(disorder_file, icd_file, notes_file=None, do_create_con
     logger.info(f"Number of individuals with disorders and ICD: {df.individual_id.nunique()}")
 
     return df
+
+
+def _safe_literal_eval(val):
+    if pd.isna(val) or val == 'None' or val == 'nan':
+        return {}
+
+    return ast.literal_eval(val)
+
 
 
 def add_synonyms(row, lookup_dict):
