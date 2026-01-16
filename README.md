@@ -4,8 +4,8 @@ DxFit is a Python-based tool for matching individual disorder (Mondo) and ICD da
 ## Installation
 **1. Clone the repository**
 ```
-git clone https://github.com/your-org/dxfit.git
-cd dxfit
+git clone https://github.com/GeisingerResearchPublic/DxFit.git
+cd DxFit
 ```
 **2. Create and activate the Conda environment**
 
@@ -16,7 +16,7 @@ conda activate dxfit_env
 ```
 **3. Install SpaCy and download the language model**
 
-DxFit uses SpaCy for NLP preprocessing. After activating the environment, download [en_core_sci_md](https://s3-us-west-2.amazonaws.com/ai2-s2-scispacy/releases/v0.5.4/en_core_sci_md-0.5.4.tar.gz) and run:
+DxFit uses SpaCy for NLP preprocessing. After activating the environment, download [en_core_sci_md](https://s3-us-west-2.amazonaws.com/ai2-s2-scispacy/releases/v0.5.4/en_core_sci_md-0.5.4.tar.gz) (or an NLP model of your choice) and run:
 ```
 pip install /path/to/en_core_sci_md.<version>.tar.gz
 ```
@@ -32,6 +32,7 @@ pip install ./dxfit/
 ```
 
 ## Test Install
+Example files are provided in the `dxfit/tests/data` directory.
 From the project root directory `dxfit`, run:
 ```
 python -m unittest dxfit.tests.test_dxfit
