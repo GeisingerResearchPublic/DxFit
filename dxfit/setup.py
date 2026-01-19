@@ -2,7 +2,7 @@ from setuptools import setup, find_packages
 
 setup(
     name="DxFit",
-    version='0.1.0',
+    version='1.0.0',
     description="DxFit matches genetic disorders to EHR data",
     author="Rebecca Torene",
     author_email="ritorene@geisinger.edu",
