@@ -35,10 +35,21 @@ def get_mondo_match_to_icd(input_df, mondo_grouped):
     :return input_df: pd.DataFrame, Updated input data with Mondo matches.
 
     """
+    # Initialize monarch_mondo column
     input_df['monarch_mondo'] = [set() for _ in range(len(input_df))]
-    for i, row in tqdm(mondo_grouped.iterrows()):
-        has_match = input_df.DX_CD.astype(str).str.contains(row.expanded_icd, na=False)
-        input_df.loc[has_match, 'monarch_mondo'] = input_df.loc[has_match, 'monarch_mondo'].apply(lambda s: s.union({row.mondo_id}))
+
+    # Vectorized string conversion (do once)
+    dx_cd_str = input_df.DX_CD.astype(str)
+
+    # For each pattern, do a single vectorized check across all rows
+    for i, row in tqdm(mondo_grouped.iterrows(), total=len(mondo_grouped), desc="Matching Mondo IDs to ICD codes"):
+        has_match = dx_cd_str.str.contains(row.expanded_icd, na=False, regex=True)
+        if has_match.any():
+            # Only update rows that match
+            input_df.loc[has_match, 'monarch_mondo'] = input_df.loc[has_match, 'monarch_mondo'].apply(
+                lambda s: s.union({row.mondo_id})
+            )
+
     input_df['monarch_mondo_count'] = input_df['monarch_mondo'].apply(len)
     return input_df
 
