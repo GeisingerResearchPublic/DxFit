@@ -69,6 +69,10 @@ def main(main_args):
     with open(os.path.expanduser(pruned_mondo_file), "rb") as f:  ## PRUNED VERSION
         graph = pickle.load(f)
 
+    # Convert to undirected if necessary
+    if graph.is_directed():
+        graph = graph.to_undirected()
+
     # Merge Mondo matches to ICDs by Individual ID
     df = get_mondo_match_to_icd(df, mondo_grouped)
 
