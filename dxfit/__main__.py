@@ -40,7 +40,7 @@ def main(main_args):
             run_all_icd_to_mondo_mappings(mondo, outfile=icd_mondo_map_file)
 
         mondo_icd_df = pd.read_table(icd_mondo_map_file)
-        mondo_grouped = mondo_icd_df.groupby('mondo_id').expanded_icd.apply(lambda x: '|'.join(list(set(x)))).reset_index()
+        mondo_grouped = mondo_icd_df.dropna(subset=['expanded_icd']).groupby('mondo_id').expanded_icd.apply(lambda x: '|'.join(list(set(x)))).reset_index()
 
         # if disease names are not provided or if user wants to use mondo synonyms, then read in Monarch API output
         if 'disease_title' not in df.columns or use_mondo_synonyms:
