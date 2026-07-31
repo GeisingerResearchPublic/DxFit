@@ -82,7 +82,7 @@ def prune_mondo(mondo):
 
     # remove high-degree hub nodes (broad category nodes that create
     # shortcut paths between many specific diseases)
-    vague_diseases = identify_hub_nodes(undirected_mondo, degree_threshold=100, verbose=True)
+    vague_diseases = identify_hub_nodes(undirected_mondo, degree_threshold=25, verbose=True)
     print(f'Removing {len(set(vague_diseases))} vague Mondos')
     undirected_mondo.remove_nodes_from(vague_diseases)
 
