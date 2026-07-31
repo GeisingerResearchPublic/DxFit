@@ -1,28 +1,35 @@
 import networkx as nx
-import obonet
 import os
 import pandas as pd
 import pickle
 from tqdm import tqdm
 
+
+def identify_hub_nodes(graph, degree_threshold=100, verbose=False):
+    """
+    Identify hub nodes whose degree exceeds the threshold.
+    These are overly broad disease category nodes that create
+    shortcut paths between many specific diseases.
+
+    :param graph: nx.Graph, the pruned graph to analyze.
+    :param degree_threshold: int, nodes with degree >= this are hubs.
+    :param verbose: bool, if True print the identified hubs.
+    :return: list of node IDs identified as hubs.
+    """
+    hub_nodes = [
+        node for node, deg in graph.degree()
+        if deg >= degree_threshold
+    ]
+    if verbose:
+        for node in sorted(hub_nodes, key=lambda n: graph.degree(n), reverse=True):
+            name = graph.nodes[node].get('name', 'unknown')
+            print(f"  Hub: {node} (degree={graph.degree(node)}) - {name}")
+    return hub_nodes
+
+
 def prune_mondo(mondo):
     # root term in MONDO for human disease
     root_term = 'MONDO:0700096'
-
-    # vague diseases to exclude
-    vague_diseases = [
-        'MONDO:0000426',  # autosomal dominant disease
-        'MONDO:0006025',  # autosomal recessive disease
-        'MONDO:0000425',  # X-linked disease
-        'MONDO:0020605',  # X-linked recessive disease
-        'MONDO:0020604',  # X-linked dominant disease
-        'MONDO:0002254',  ## syndromic disease,
-        'MONDO:0003847',  ## hereditary disease
-        'MONDO:0044970',  ## mitochondrial disease
-        'MONDO:0020683',  ## acute disease
-        'MONDO:0005046',  ## immune system disorder
-        'MONDO:0700007',  ## idiopathic disease
-    ]
 
     edge_types = [
         'is_a',
@@ -53,7 +60,6 @@ def prune_mondo(mondo):
     edges_to_remove = edge_df[~edge_df.is_winner].node
     mondo.remove_edges_from(edges_to_remove)
 
-    # once vague terms are removed, remove up to 2 edges down from human_disease root
     # Function to remove edges within 2 degrees of a specific node
     def remove_edges_within_2_degrees(graph, node):
         # Get nodes within 2 degrees of the specific node
@@ -66,14 +72,19 @@ def prune_mondo(mondo):
         graph.remove_edges_from(edges_to_remove)
 
 
-    # remove vague terms from human disease graph
     graph = mondo.copy()
-    graph.remove_nodes_from(vague_diseases)
-    # remove edges within 2 degrees of root term (keep the nodes)
-    remove_edges_within_2_degrees(graph, root_term)
 
     # convert to undirected
     undirected_mondo = graph.to_undirected()
+
+    # remove edges within 2 degrees of root term (keep the nodes)
+    remove_edges_within_2_degrees(undirected_mondo, root_term)
+
+    # remove high-degree hub nodes (broad category nodes that create
+    # shortcut paths between many specific diseases)
+    vague_diseases = identify_hub_nodes(undirected_mondo, degree_threshold=25, verbose=True)
+    print(f'Removing {len(set(vague_diseases))} vague Mondos')
+    undirected_mondo.remove_nodes_from(vague_diseases)
 
     # write the undirected, pruned Mondo to a freeze files
     with open(os.path.expanduser("~/.DxFit/data/pruned_mondo_undirected_graph.pkl"), "wb") as f:
